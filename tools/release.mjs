@@ -4,6 +4,9 @@ import { resolve, dirname, extname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
+// Generar antes de calcular hashes, también al comprobar una publicación.
+await import('./build.mjs');
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
 const processed = new Map();

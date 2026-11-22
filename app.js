@@ -1,8 +1,7 @@
-import "./assets/js/install.js?v=9c610c3040b5";
 // Versión principal: vistas y comportamiento en un solo archivo.
 // Los datos viven en assets/js/data.js y son compartidos por todas las demos.
 
-import { escapeHtml, formatDate, getSaving, linkPromos, listValues, loadProfiles, loadPromos, money, normalize } from "./assets/js/data.js?v=5e3ac29274b5";
+import { escapeHtml, formatDate, getSaving, linkPromos, listValues, loadProfiles, loadPromos, money, normalize } from "./assets/js/data.js";
 
 /* ---------- Vistas ---------- */
 
@@ -83,7 +82,7 @@ function promoCard(promo) {
   </span>`;
 
   return `<article class="d1-pcard${promo.discounted > 0 ? "" : " d1-pcard--free"}">
-    <button type="button" class="d1-hit" data-promo="${promo.id}">
+    <button type="button" class="d1-hit" data-promo="${escapeHtml(promo.id)}">
       ${cover}
       <span class="d1-body">
         <span class="d1-name">${escapeHtml(promo.title)}</span>
@@ -103,14 +102,14 @@ function promoCard(promo) {
 
 function promoRow(promo) {
   const saving = getSaving(promo);
-  return `<li class="d1-promo-card" data-promo="${promo.id}" data-promo-type="${escapeHtml(promo.kind)}">
+  return `<li class="d1-promo-card" data-promo="${escapeHtml(promo.id)}" data-promo-type="${escapeHtml(promo.kind)}">
     <div class="d1-promo-main">
       <div class="d1-promo-info">
         <div class="d1-tags">
           <span class="d1-tag" data-promo-type="${escapeHtml(promo.kind)}">${escapeHtml(promo.kind)}</span>
         </div>
         <p class="d1-promo-title">
-          <button type="button" class="d1-promo-title-btn" data-promo="${promo.id}">
+          <button type="button" class="d1-promo-title-btn" data-promo="${escapeHtml(promo.id)}">
             <span>${escapeHtml(promo.title)}</span>
             <svg class="d1-promo-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
@@ -230,6 +229,8 @@ const state = {
   promos: [],
   profilesById: new Map(),
   loadErrors: { negocios: null, promos: null },
+  loading: { negocios: true, promos: true },
+  loadAttempts: { negocios: 1, promos: 1 },
   backPromo: null,
   currentPromoId: null,
   currentBusinessId: null,
@@ -329,7 +330,7 @@ const sortOptions = {
 
 function fillSelect(select, options, current) {
   select.innerHTML = options.map((option) =>
-    `<option value="${option.value}"${option.value === current ? " selected" : ""}>${option.label}</option>`
+    `<option value="${escapeHtml(option.value)}"${option.value === current ? " selected" : ""}>${escapeHtml(option.label)}</option>`
   ).join("");
 }
 
@@ -453,6 +454,7 @@ function renderCategories(counts) {
     const countElement = document.createElement("span");
     countElement.className = "d1-cat-count";
     countElement.textContent = String(total);
+    countElement.hidden = state.loading.negocios;
 
     button.append(icon, name, countElement);
     fragment.append(button);
@@ -482,7 +484,7 @@ function renderPromoTypes(counts) {
     link.href = `?${params.toString()}`;
     link.className = "category-option category-option--promo-type";
     link.dataset.promoType = item.value;
-    link.setAttribute("aria-label", `${item.label}, ${total} promociones`);
+    link.setAttribute("aria-label", state.loading.promos ? item.label : `${item.label}, ${total} promociones`);
     if (item.value === state.promoTipo) {
       link.setAttribute("aria-current", "page");
       link.classList.add("is-active");
@@ -635,15 +637,26 @@ function clearActiveFilters(key) {
 
 function render({ keepPage = false } = {}) {
   if (!keepPage) state.page = PAGE_SIZE;
+  const focused = document.activeElement;
+  const focusKey = ui.grid.contains(focused) ? ["data-detail", "data-promo", "data-business"].find((key) => focused.hasAttribute(key)) : null;
+  const focusedId = focusKey && focused.getAttribute(focusKey);
   const error = state.loadErrors[state.view];
-  if (error) {
+  if (state.loading[state.view]) {
+    renderCategories(countBy([], state.view === "promos" ? "kind" : "category", 0));
+    ui.count.textContent = state.loadAttempts[state.view] > 1 ? "Reconectando…" : "Cargando…";
+    ui.loadError.hidden = true;
+    ui.empty.classList.add("hidden");
+    ui.loadMoreWrap.hidden = true;
+    ui.grid.innerHTML = '<div class="d2-skel" aria-hidden="true"></div>'.repeat(PAGE_SIZE);
+    ui.grid.setAttribute("aria-busy", "true");
+  } else if (error) {
     const label = state.view === "promos" ? "las promociones" : "los negocios";
     ui.count.textContent = `No se pudieron cargar ${label}`;
     ui.grid.replaceChildren();
     ui.loadMoreWrap.hidden = true;
     ui.empty.classList.add("hidden");
     ui.loadError.hidden = false;
-    ui.loadError.querySelector("p").textContent = `No se pudieron cargar ${label}. Revisa tu conexión e inténtalo de nuevo.`;
+    ui.loadError.querySelector("p").textContent = `No pudimos completar la carga de ${label}. Puedes intentarlo de nuevo.`;
     ui.grid.setAttribute("aria-busy", "false");
   } else {
     ui.loadError.hidden = true;
@@ -662,6 +675,9 @@ function render({ keepPage = false } = {}) {
   ui.categoryFilter.value = state.category;
   renderActiveFilters();
   syncUrl();
+  if (focusKey && !state.loading[state.view] && !error) {
+    ui.grid.querySelector(`[${focusKey}="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 /* ---------- navegación ---------- */
@@ -684,6 +700,7 @@ function syncUrl({ push = false } = {}) {
 
 function setView(view) {
   if (view === state.view) return;
+  pendingDetail = null;
   state.view = view;
   state.category = "Todos";
   state.search = "";
@@ -693,7 +710,7 @@ function setView(view) {
   ui.search.value = "";
   ui.mobileSearch.value = "";
   document.body.dataset.view = view;
-  document.querySelectorAll("[data-view]").forEach((button) => {
+  document.querySelectorAll(".section-tab[data-view]").forEach((button) => {
     const active = button.dataset.view === view;
     button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
@@ -778,6 +795,7 @@ function setupHeaderScroll() {
     render();
   }
   window.addEventListener("resize", refreshGeometry);
+  if (typeof ResizeObserver === "undefined") return;
   const geometryObserver = new ResizeObserver(refreshGeometry);
   geometryObserver.observe(header);
   const installBanner = document.getElementById("installBanner");
@@ -815,13 +833,7 @@ function closeModal({ fromHistory = false } = {}) {
   modalLastFocus = null;
 }
 
-function showPromo(promo, backBusinessId = null, { fromHistory = false } = {}) {
-  const wasOpen = !ui.modal.classList.contains("hidden");
-  state.backPromo = null;
-  state.currentPromoId = promo.id;
-  state.currentBusinessId = null;
-  ui.modalBody.innerHTML = promoDetail(promo, backBusinessId);
-  $("#modalCallBtn").classList.add("hidden");
+function syncPromoContact(promo) {
   const wa = $("#modalWhatsappBtn");
   const message = promo.profile
     ? `Hola, más información sobre la promoción «${promo.title}» de ${promo.profile.name}`
@@ -831,11 +843,23 @@ function showPromo(promo, backBusinessId = null, { fromHistory = false } = {}) {
     : "#";
   wa.classList.toggle("hidden", !promo.profile?.whatsapp);
   wa.textContent = "WhatsApp del negocio";
+}
+
+function showPromo(promo, backBusinessId = null, { fromHistory = false } = {}) {
+  pendingDetail = null;
+  const wasOpen = !ui.modal.classList.contains("hidden");
+  state.backPromo = null;
+  state.currentPromoId = promo.id;
+  state.currentBusinessId = null;
+  ui.modalBody.innerHTML = promoDetail(promo, backBusinessId);
+  $("#modalCallBtn").classList.add("hidden");
+  syncPromoContact(promo);
   openModal();
   if (!fromHistory) syncUrl({ push: !wasOpen });
 }
 
 function showBusiness(profile, backPromoId = null, { fromHistory = false } = {}) {
+  pendingDetail = null;
   const wasOpen = !ui.modal.classList.contains("hidden");
   state.backPromo = backPromoId;
   state.currentBusinessId = profile.id;
@@ -853,6 +877,7 @@ function showBusiness(profile, backPromoId = null, { fromHistory = false } = {})
 }
 
 function handlePopState() {
+  pendingDetail = null;
   const params = new URLSearchParams(location.search);
   const viewFromUrl = params.get("view") === "promos" ? "promos" : "negocios";
   if (viewFromUrl !== state.view) setView(viewFromUrl);
@@ -922,38 +947,99 @@ function toggleDrawer(open) {
   }
 }
 
-async function retryCurrentData() {
-  const requestedView = state.view;
-  try {
-    if (requestedView === "negocios") {
-      state.profiles = await loadProfiles();
-      state.loadErrors.negocios = null;
-    } else {
-      state.promos = await loadPromos();
-      state.loadErrors.promos = null;
-    }
-    const linked = linkPromos(state.profiles, state.promos);
-    state.profilesById = linked.profilesById;
-    const today = dateInPeru();
-    state.promos = linked.promos.filter((promo) => !isPromoExpired(promo.until, today));
-    state.profiles.forEach((profile) => {
-      profile.promos = profile.promos.filter((promo) => !isPromoExpired(promo.until, today));
-    });
-    const countNegocios = document.getElementById("countNegocios");
-    const countPromos = document.getElementById("countPromos");
-    countNegocios.textContent = state.loadErrors.negocios ? "—" : state.profiles.length;
-    countPromos.textContent = state.loadErrors.promos ? "—" : state.promos.length;
-    setupFilters();
-    setupSort();
-    render();
-  } catch (error) {
-    console.error(error);
-    state.loadErrors[requestedView] = error;
-    render();
+let pendingDetail = null;
+let lastRecovery = 0;
+function recoverFailedSections({ force = false } = {}) {
+  if (navigator.onLine === false || (!force && Date.now() - lastRecovery < 15000)) return;
+  const failed = ["negocios", "promos"].filter((view) => state.loadErrors[view] && !state.loading[view]);
+  if (!failed.length) return;
+  lastRecovery = Date.now();
+  failed.forEach((view) => { void loadSection(view); });
+}
+
+function restorePendingDetail() {
+  if (!pendingDetail) return;
+  const profile = pendingDetail.business && state.profilesById.get(pendingDetail.business);
+  const promo = pendingDetail.promo && state.promos.find((item) => item.id === pendingDetail.promo);
+  if (profile || promo) {
+    pendingDetail = null;
+    if (profile) showBusiness(profile);
+    else showPromo(promo);
   }
 }
 
+function refreshOpenDetail() {
+  if (ui.modal.classList.contains("hidden")) return;
+  const scroll = ui.modalBody.scrollTop;
+  const active = document.activeElement;
+  const inside = ui.modalBody.contains(active);
+  let focusSelector = active.id ? `#${CSS.escape(active.id)}` : null;
+  for (const key of ["data-promo", "data-business", "data-back-promo", "data-back-business"]) {
+    if (!focusSelector && active.hasAttribute(key)) focusSelector = `${active.tagName}[${key}="${CSS.escape(active.getAttribute(key))}"]`;
+  }
+  if (state.currentBusinessId) {
+    const profile = state.profilesById.get(state.currentBusinessId);
+    if (profile) ui.modalBody.innerHTML = businessDetail(profile, state.backPromo);
+  } else if (state.currentPromoId) {
+    const promo = state.promos.find((item) => item.id === state.currentPromoId);
+    const backBusiness = ui.modalBody.querySelector("[data-back-business]")?.dataset.backBusiness;
+    if (promo) {
+      ui.modalBody.innerHTML = promoDetail(promo, backBusiness);
+      syncPromoContact(promo);
+    }
+  }
+  if (inside) (focusSelector && ui.modalBody.querySelector(focusSelector) || $("#closeDetail")).focus({ preventScroll: true });
+  ui.modalBody.scrollTop = scroll;
+}
+
+function refreshDataView() {
+  const linked = linkPromos(state.profiles, state.promos);
+  state.profilesById = linked.profilesById;
+  const today = dateInPeru();
+  state.promos = linked.promos.filter((promo) => !isPromoExpired(promo.until, today));
+  state.profiles.forEach((profile) => {
+    profile.promos = profile.promos.filter((promo) => !isPromoExpired(promo.until, today));
+  });
+  document.getElementById("countNegocios").textContent = state.loading.negocios || state.loadErrors.negocios ? "—" : state.profiles.length;
+  document.getElementById("countPromos").textContent = state.loading.promos || state.loadErrors.promos ? "—" : state.promos.length;
+  if (!state.loading[state.view] && !state.loadErrors[state.view]
+      && state.category !== "Todos" && !categoriesForCurrentView().includes(state.category)) {
+    state.category = "Todos";
+  }
+  setupFilters();
+  setupSort();
+  render({ keepPage: true });
+}
+
+async function loadSection(view) {
+  const wasLoading = state.loading[view];
+  state.loadAttempts[view] = 1;
+  state.loading[view] = true;
+  state.loadErrors[view] = null;
+  if (!wasLoading) render({ keepPage: true });
+  try {
+    const options = { onRetry(attempt) {
+      state.loadAttempts[view] = attempt;
+      if (state.view === view) ui.count.textContent = "Reconectando…";
+    } };
+    if (view === "negocios") state.profiles = await loadProfiles(options);
+    else state.promos = await loadPromos(options);
+  } catch (error) {
+    console.error(error);
+    state.loadErrors[view] = error;
+  }
+  state.loading[view] = false;
+  refreshDataView();
+  refreshOpenDetail();
+  restorePendingDetail();
+}
+
+async function retryCurrentData() {
+  if (!state.loading[state.view]) await loadSection(state.view);
+}
+
 function resetFilters() {
+  pendingDetail = null;
   state.category = "Todos";
   state.search = "";
   ui.search.value = "";
@@ -973,6 +1059,7 @@ function resetFilters() {
 }
 
 function setSearch(value) {
+  pendingDetail = null;
   state.search = normalize(value);
   ui.search.value = value;
   ui.mobileSearch.value = value;
@@ -990,7 +1077,7 @@ function bindEvents() {
     });
   }
 
-  document.querySelectorAll("[data-view]").forEach((button) => {
+  document.querySelectorAll(".section-tab[data-view]").forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       const nextView = button.dataset.view;
@@ -1015,7 +1102,7 @@ function bindEvents() {
       setupSort();
       state.view = "promos";
       document.body.dataset.view = "promos";
-      document.querySelectorAll("[data-view]").forEach((link) => {
+      document.querySelectorAll(".section-tab[data-view]").forEach((link) => {
         const active = link.dataset.view === "promos";
         link.classList.toggle("is-active", active);
         if (active) link.setAttribute("aria-current", "page");
@@ -1154,46 +1241,27 @@ function bindEvents() {
   });
 }
 
-async function init() {
-  setupCategoryNav();
-  setupHeaderScroll();
+function init() {
   bindEvents();
+  // Las mejoras de scroll no son requisitos para consultar el directorio.
+  for (const setup of [setupCategoryNav, setupHeaderScroll]) {
+    try { setup(); } catch (error) { console.error(error); }
+  }
+  window.addEventListener("online", () => recoverFailedSections({ force: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") recoverFailedSections();
+  });
 
   const params = new URLSearchParams(location.search);
   const initialView = params.get("view") === "promos" ? "promos" : "negocios";
   state.view = initialView;
   document.body.dataset.view = initialView;
-  document.querySelectorAll("[data-view]").forEach((link) => {
+  document.querySelectorAll(".section-tab[data-view]").forEach((link) => {
     const active = link.dataset.view === initialView;
     link.classList.toggle("is-active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-
-  const [profilesResult, promosResult] = await Promise.allSettled([loadProfiles(), loadPromos()]);
-  if (profilesResult.status === "fulfilled") state.profiles = profilesResult.value;
-  else {
-    state.loadErrors.negocios = profilesResult.reason;
-    console.error(profilesResult.reason);
-  }
-  if (promosResult.status === "fulfilled") state.promos = promosResult.value;
-  else {
-    state.loadErrors.promos = promosResult.reason;
-    console.error(promosResult.reason);
-  }
-
-  const linked = linkPromos(state.profiles, state.promos);
-  state.profilesById = linked.profilesById;
-  const today = dateInPeru();
-  state.promos = linked.promos.filter((promo) => !isPromoExpired(promo.until, today));
-  state.profiles.forEach((profile) => {
-    profile.promos = profile.promos.filter((promo) => !isPromoExpired(promo.until, today));
-  });
-
-  const countNegocios = document.getElementById("countNegocios");
-  const countPromos = document.getElementById("countPromos");
-  countNegocios.textContent = state.loadErrors.negocios ? "—" : state.profiles.length;
-  countPromos.textContent = state.loadErrors.promos ? "—" : state.promos.length;
 
   if (initialView === "promos") state.floor = "Todos";
   else {
@@ -1203,7 +1271,7 @@ async function init() {
   setupFilters();
   setupSort();
   const requestedCategory = params.get("cat");
-  if (requestedCategory && categoriesForCurrentView().includes(requestedCategory)) state.category = requestedCategory;
+  if (requestedCategory) state.category = requestedCategory;
   state.promoTipo = initialView === "promos" ? promoTypeFromSlug(params.get("tipo")) : "Todos";
   const requestedPrice = params.get("precio");
   state.promoPrecio = initialView === "promos" && state.promoTipo === "Descuento" && priceBands.some((band) => band.value === requestedPrice) ? requestedPrice : "Todos";
@@ -1219,13 +1287,22 @@ async function init() {
   ui.drawer.inert = true;
   render();
 
-  const openId = Number(params.get("negocio") || params.get("open"));
-  const profile = openId ? state.profilesById.get(openId) : null;
-  if (profile) showBusiness(profile);
+  // Cada respuesta publica sus resultados sin esperar a la otra sección.
+  void loadSection("negocios");
+  void loadSection("promos");
 
-  const promoId = params.get("oferta") || params.get("promo");
-  const promo = promoId && state.promos.find((item) => item.id === promoId);
-  if (promo) showPromo(promo);
+  pendingDetail = {
+    business: Number(params.get("negocio") || params.get("open")),
+    promo: params.get("oferta") || params.get("promo"),
+  };
 }
 
-init();
+let started = false;
+export function start() {
+  if (started) return;
+  started = true;
+  init();
+}
+
+// Compatibilidad con HTML anterior que aún referencia app.js durante su caché HTTP.
+if (typeof __DIRECTORY_BUNDLED__ === "undefined") start();

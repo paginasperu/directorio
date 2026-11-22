@@ -2,6 +2,8 @@
 
 import { normalize, parseCsv } from "./csv.js?v=2f119c97a127";
 
+import { fetchText } from "./request.js?v=b7a62dfde207";
+
 export { normalize, parseCsv };
 
 // Raíz del sitio resuelta desde este archivo, no desde la página que lo importa.
@@ -109,16 +111,22 @@ export function getSaving(promo) {
   return promo.regular > promo.discounted ? promo.regular - promo.discounted : 0;
 }
 
-export async function loadProfiles() {
-  const response = await fetch(FILES.profiles, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`negocios.csv (${response.status})`);
-  return parseCsv(await response.text()).map(decorateProfile);
+async function loadCsv(url, label, decorate, required, options) {
+  const text = await fetchText(url, options);
+  // Una respuesta HTML con HTTP 200 tampoco es un conjunto de datos válido.
+  const rows = parseCsv(text);
+  if (!rows.length || required.some((key) => !(key in rows[0]))) {
+    throw new Error(`${label}: formato de datos no válido`);
+  }
+  return rows.map(decorate);
 }
 
-export async function loadPromos() {
-  const response = await fetch(FILES.promos, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`promociones.csv (${response.status})`);
-  return parseCsv(await response.text()).map(decoratePromo);
+export function loadProfiles(options) {
+  return loadCsv(FILES.profiles, "negocios.csv", decorateProfile, ["id", "nombre", "categoria", "banner"], options);
+}
+
+export function loadPromos(options) {
+  return loadCsv(FILES.promos, "promociones.csv", decoratePromo, ["id", "negocio_id", "titulo", "vigencia_hasta", "tipo"], options);
 }
 
 export function linkPromos(profiles, promos) {
