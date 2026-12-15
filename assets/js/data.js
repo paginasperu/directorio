@@ -1,6 +1,6 @@
 ﻿// Capa de datos: carga, parseo y normalización.
 
-import { normalize, parseCsv } from "./csv.js?v=2f119c97a127";
+import { normalize, parseCsv, parseRows } from "./csv.js?v=2f119c97a127";
 
 import { fetchText } from "./request.js?v=b7a62dfde207";
 
@@ -74,6 +74,7 @@ function decorateProfile(row) {
     instagram: safeSocialUrl(row.instagram),
     facebook: safeSocialUrl(row.facebook),
     tiktok: safeSocialUrl(row.tiktok),
+    website: safeSocialUrl(row.web),
     promos: [],
   };
 }
@@ -111,11 +112,12 @@ export function getSaving(promo) {
   return promo.regular > promo.discounted ? promo.regular - promo.discounted : 0;
 }
 
-async function loadCsv(url, label, decorate, required, options) {
+async function loadCsv(url, label, decorate, required, options, allowEmpty = false) {
   const text = await fetchText(url, options);
   // Una respuesta HTML con HTTP 200 tampoco es un conjunto de datos válido.
   const rows = parseCsv(text);
-  if (!rows.length || required.some((key) => !(key in rows[0]))) {
+  const headers = rows.length ? Object.keys(rows[0]) : parseRows(text)[0]?.map((header) => header.replace(/^\uFEFF/, "").trim()) ?? [];
+  if ((!allowEmpty && !rows.length) || required.some((key) => !headers.includes(key))) {
     throw new Error(`${label}: formato de datos no válido`);
   }
   return rows.map(decorate);
@@ -126,7 +128,7 @@ export function loadProfiles(options) {
 }
 
 export function loadPromos(options) {
-  return loadCsv(FILES.promos, "promociones.csv", decoratePromo, ["id", "negocio_id", "titulo", "vigencia_hasta", "tipo"], options);
+  return loadCsv(FILES.promos, "promociones.csv", decoratePromo, ["id", "negocio_id", "titulo", "vigencia_hasta", "tipo"], options, true);
 }
 
 export function linkPromos(profiles, promos) {

@@ -12,7 +12,7 @@
             const safari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
             const supported = ios ? safari : /Chrome|Chromium|Edg\//.test(navigator.userAgent);
             let dismissed = false;
-            try { dismissed = Number(localStorage.getItem('directorio.install.dismissedUntil')) > Date.now(); } catch {}
+            try { dismissed = Number(localStorage.getItem('directorio.install.snoozedUntil')) > Date.now(); } catch {}
             if (supported && !dismissed && !matchMedia('(display-mode: standalone)').matches && navigator.standalone !== true) {
                 document.documentElement.classList.add('install-promotion');
             }
@@ -53,7 +53,7 @@
     </style>
     <link rel="stylesheet" href="assets/css/tailwind.css?v=1665b044988e">
     <link rel="stylesheet" href="assets/css/styles.css?v=dc65bfc6571e">
-    <link rel="stylesheet" href="style.css?v=8a5d866b060f">
+    <link rel="stylesheet" href="style.css?v=7697ede63aa7">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body class="fm-page min-h-screen flex flex-col">
@@ -97,8 +97,8 @@
                 </form>
             </div>
 
-            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrarme%20en%20el%20directorio..." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-inline">Registrar negocio</a>
-            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrarme%20en%20el%20directorio..." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-mobile">Registrar negocio</a>
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-inline">Registrar negocio</a>
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-mobile">Registrar negocio</a>
         </div>
 
         <div class="app-tabbar">
@@ -192,7 +192,7 @@
                 <p class="fm-eyebrow">¿Tienes un negocio en el directorio?</p>
                 <h2>Regístrate en el directorio</h2>
                 <p>Publicamos tu tienda con su ubicación, contacto y redes. Es gratis.</p>
-                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrarme%20en%20el%20directorio..." target="_blank" rel="noopener noreferrer">Regístrate</a>
+                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer">Regístrate</a>
             </div>
         </section>
     </main>
@@ -249,7 +249,7 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-links">
-                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20el%20directorio" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 <a href="https://www.instagram.com/oficial.pe_/" target="_blank" rel="noopener noreferrer">Instagram</a>
                 <a href="mailto:rrhh@oficial.pe" target="_blank" rel="noopener noreferrer">Correo</a>
             </div>
@@ -259,7 +259,7 @@
         </div>
     </footer>
 
-    <link id="directoryModule" data-install-src="assets/js/install.js?v=9c610c3040b5" rel="modulepreload" href="assets/js/directory.js?v=f5f676da97ce">
+    <link id="directoryModule" data-install-src="assets/js/install.js?v=ed74f257e925" rel="modulepreload" href="assets/js/directory.js?v=a1237b38a27a">
     <script>
 /* DIRECTORY_BOOT_START */
 // Fuente insertada en el HTML por tools/build.mjs: no requiere otra descarga.

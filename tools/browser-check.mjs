@@ -294,3 +294,44 @@ test('versión de referencia sigue cargando con el módulo de datos compartido',
   await page.locator('#grid article').first().waitFor();
   assert.equal(await page.locator('#grid').getAttribute('aria-busy'), 'false');
 }));
+
+test('tipo, web opcional, sin imágenes y promociones sin filas', async () => pageFor(async page => {
+  await go(page); await ready(page);
+  const first = cards(page).first();
+  assert.equal(await first.locator('.d1-name + .d1-desc').textContent(), 'Joyería');
+  assert.equal(await first.locator('img').count(), 0);
+  await first.locator('[data-detail]').click();
+  const website = page.getByRole('link', { name: 'Sitio web' });
+  await website.waitFor();
+  assert.equal(await website.getAttribute('href'), 'https://example.org/');
+  await page.keyboard.press('Escape');
+  await page.locator('.section-tab[data-view="promos"]').click();
+  await page.locator('#emptyState h3').waitFor();
+  assert.equal(await page.locator('#emptyState h3').textContent(), 'Próximamente');
+  assert.equal(await page.isVisible('#resetFiltersEmpty'), false);
+  await page.locator('.section-tab[data-view="negocios"]').click(); await ready(page);
+  assert.equal(await page.locator('#emptyState h3').textContent(), 'No se encontraron resultados');
+  assert.equal(await page.locator('#resetFiltersEmpty').getAttribute('hidden'), null);
+}, { configure: async p => {
+  await p.route('**/data/negocios.csv', r => r.fulfill({ contentType: 'text/csv',
+    body: 'id,nombre,piso,tienda,categoria,tipo,banner,logo,web\n1,Joyería Central,,M5,,Joyería,,,https://example.org/' }));
+  await p.route('**/data/promociones.csv', r => r.fulfill({ contentType: 'text/csv',
+    body: 'id,negocio_id,titulo,descripcion,condiciones,vigencia_hasta,precio_regular,precio_rebajado,categoria,tipo,banner\n' }));
+} }));
+
+test('instalación: cancelar, guía, instalar, nueva oferta y pausa explícita', async () => pageFor(async page => {
+  await go(page); await ready(page);
+  const offer = outcome => page.evaluate(result => window.dispatchEvent(Object.assign(
+    new Event('beforeinstallprompt'), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: result }) }
+  )), outcome);
+  await offer('dismissed'); await page.click('#installApp');
+  assert.ok(await page.isVisible('#installBanner'));
+  await page.click('#installApp'); await page.waitForSelector('#installGuide');
+  await page.keyboard.press('Escape');
+  await offer('accepted'); await page.click('#installApp');
+  await page.waitForSelector('#installBanner', { state: 'hidden' });
+  await offer('dismissed'); await page.click('#dismissInstall');
+  assert.ok(await page.evaluate(() => Math.abs(Number(localStorage.getItem('directorio.install.snoozedUntil')) - Date.now() - 2592000000) < 10000));
+  await page.reload(); await ready(page);
+  assert.equal(await page.isVisible('#installBanner'), false);
+}));

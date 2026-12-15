@@ -5,14 +5,16 @@ const dismiss = document.querySelector('#dismissInstall');
 const guide = document.querySelector('#installGuide');
 const guideNote = guide.querySelector('#installGuideNote');
 const standalone = window.matchMedia('(display-mode: standalone)');
-const key = 'directorio.install.dismissedUntil';
+const key = 'directorio.install.snoozedUntil';
 const cooldown = 30 * 24 * 60 * 60 * 1000;
 let promptEvent;
+let installed = false;
+let revision = 0;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function isInstalled() {
-  return standalone.matches || navigator.standalone === true;
+  return installed || standalone.matches || navigator.standalone === true;
 }
 function dismissed() {
   try { return Number(localStorage.getItem(key)) > Date.now(); }
@@ -26,14 +28,29 @@ function hideForNow() {
 function refresh() {
   banner.hidden = isInstalled() || dismissed();
 }
+function setInstalled(value) {
+  revision++;
+  installed = value;
+  if (value) promptEvent = undefined;
+  refresh();
+}
+async function checkInstallation() {
+  refresh();
+  if (!navigator.getInstalledRelatedApps || standalone.matches) return;
+  const current = ++revision;
+  try {
+    const apps = await navigator.getInstalledRelatedApps();
+    if (current === revision && apps.some(app => app.platform === 'webapp'
+      && app.url === document.querySelector('link[rel="manifest"]').href)) setInstalled(true);
+  } catch { /* Algunos navegadores solo informan el modo de apertura. */ }
+}
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   promptEvent = event;
-  refresh();
+  setInstalled(false);
 });
 window.addEventListener('appinstalled', () => {
-  promptEvent = undefined;
-  hideForNow();
+  setInstalled(true);
 });
 standalone.addEventListener('change', refresh);
 dismiss.addEventListener('click', hideForNow);
@@ -63,7 +80,7 @@ install.addEventListener('click', async () => {
   try {
     await current.prompt();
     const result = await current.userChoice;
-    if (result.outcome === 'dismissed') hideForNow();
+    if (result.outcome === 'accepted') setInstalled(true);
   } catch {
     // El navegador puede retirar la oferta de instalación entre eventos.
   } finally {
@@ -71,4 +88,7 @@ install.addEventListener('click', async () => {
     refresh();
   }
 });
-refresh();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkInstallation();
+});
+checkInstallation();

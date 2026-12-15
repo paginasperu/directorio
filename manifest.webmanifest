@@ -3,6 +3,7 @@
   "short_name": "Directorio",
   "description": "Directorio de negocios, tiendas y servicios.",
   "start_url": "./",
+  "related_applications": [{"platform":"webapp","url":"https://directorio.oficial.pe/manifest.webmanifest"}],
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f5f7",

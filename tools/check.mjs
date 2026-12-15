@@ -23,9 +23,10 @@ function readCsv(path) {
   return rows.map((values) => Object.fromEntries(headers.map((header, index) => [header, String(values[index] ?? "").trim()])));
 }
 
-function validateRows(file, rows, requiredColumns) {
+function validateRows(file, rows, requiredColumns, allowEmpty = false) {
   if (!rows.length) {
-    problems.push(`${file}: no hay filas de datos`);
+    const headers = parseRows(readFileSync(join(root, "data", file), "utf8"))[0]?.map((header) => header.replace(/^\uFEFF/, "").trim()) ?? [];
+    if (!allowEmpty || requiredColumns.some((column) => !headers.includes(column))) problems.push(`${file}: faltan datos o encabezados válidos`);
     return;
   }
 
@@ -36,6 +37,7 @@ function validateRows(file, rows, requiredColumns) {
 
   rows.forEach((row, index) => {
     for (const column of requiredColumns) {
+      if (file === "negocios.csv" && ["piso", "categoria", "tipo"].includes(column)) continue;
       if (columns.has(column) && !row[column]) {
         problems.push(`${file}: fila ${index + 2}, campo obligatorio ${column} vacío`);
       }
@@ -81,7 +83,7 @@ const negocios = readCsv("data/negocios.csv");
 const promos = readCsv("data/promociones.csv");
 
 validateRows("negocios.csv", negocios, ["id", "nombre", "piso", "tienda", "categoria", "tipo"]);
-validateRows("promociones.csv", promos, ["id", "negocio_id", "titulo", "vigencia_hasta", "categoria", "tipo"]);
+validateRows("promociones.csv", promos, ["id", "negocio_id", "titulo", "vigencia_hasta", "categoria", "tipo"], true);
 
 const locations = new Map();
 for (const negocio of negocios) {
@@ -96,7 +98,7 @@ for (const negocio of negocios) {
     problems.push(`negocios.csv: WhatsApp inválido para id ${negocio.id}; se esperaba 51 seguido de 9 dígitos`);
   }
 
-  for (const column of ["instagram", "facebook", "tiktok"]) {
+  for (const column of ["instagram", "facebook", "tiktok", "web"]) {
     if (negocio[column] && !isHttpUrl(negocio[column])) {
       problems.push(`negocios.csv: URL inválida en ${column} para id ${negocio.id}`);
     }
@@ -115,7 +117,7 @@ for (const [file, rows, columns] of [
   ["data/promociones.csv", promos, ["banner"]],
 ]) {
   for (const column of columns) {
-    if (!rows.length || !(column in rows[0])) {
+    if (rows.length ? !(column in rows[0]) : !parseRows(readFileSync(join(root, file), "utf8"))[0]?.includes(column)) {
       problems.push(`${file}: no encuentro la columna ${column}`);
       continue;
     }
