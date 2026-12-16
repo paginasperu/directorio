@@ -164,8 +164,8 @@ test('filtros, búsqueda, paginación, fichas e historial', async () => pageFor(
   await page.locator('#resetFiltersEmpty').click(); await ready(page);
   await page.locator('[data-category="Belleza"]').click(); assert.ok(page.url().includes('cat=Belleza'));
   await page.locator('#filterToggle').click(); await page.locator('#floorFilter').selectOption('2');
-  await page.locator('#closeFilterDrawer').click();
-  await page.locator('#resetFilters').click({ force: true }); await ready(page);
+  await page.locator('#resetFilters').click(); await ready(page);
+  assert.equal(new URL(page.url()).search, '?view=negocios');
   const first = page.locator('#providerGrid [data-detail]').first(); const id = await first.getAttribute('data-detail');
   await first.click(); await page.locator('#modalDetail').waitFor({ state: 'visible' }); assert.ok(page.url().includes('negocio=' + id));
   await page.locator('#closeDetail').click(); await page.locator('#modalDetail').waitFor({ state: 'hidden' });
