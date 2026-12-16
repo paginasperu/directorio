@@ -10,7 +10,7 @@ import {
   money,
   normalize,
   phoneDigits,
-} from "../../assets/js/data.js?v=8d82cf9828d0";
+} from "../../assets/js/data.js?v=c634e3b80cf7";
 
 const PAGE_SIZE = 12;
 const FAV_KEY = "directorio:favoritos:negocios";
