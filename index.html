@@ -18,25 +18,25 @@
             }
         })();
     </script>
-    <title>Directorio</title>
-    <meta name="description" content="Directorio de negocios, tiendas y servicios. Explora por categoría y piso, revisa promociones y contacta directo con cada negocio.">
+    <title>Directorio de promociones</title>
+    <meta name="description" content="Directorio gratuito de promociones y negocios. Descubre ofertas, encuentra negocios y contacta directamente.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon-oficial.svg?v=20235d7c4aaf">
     <link rel="apple-touch-icon" href="assets/img/icon-oficial-192.png?v=1739cedc0c13">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Directorio">
-    <meta property="og:title" content="Directorio">
-    <meta property="og:description" content="Explora negocios por categoría y piso, revisa promociones y contacta directo.">
+    <meta property="og:title" content="Directorio de promociones">
+    <meta property="og:description" content="Directorio de promociones y negocios.">
     <meta property="og:url" content="https://directorio.oficial.pe/">
-    <meta property="og:image" content="https://directorio.oficial.pe/assets/img/og-directorio.png">
+    <meta property="og:image" content="https://directorio.oficial.pe/assets/img/og-directorio.png?v=promos1">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Directorio OFICIAL: título y logo sobre fondo azul oscuro con un patrón sutil de cuadrados">
+    <meta property="og:image:alt" content="Directorio de promociones">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Directorio">
-    <meta name="twitter:description" content="Explora negocios por categoría y piso, revisa promociones y contacta directo.">
-    <meta name="twitter:image" content="https://directorio.oficial.pe/assets/img/og-directorio.png">
+    <meta name="twitter:title" content="Directorio de promociones">
+    <meta name="twitter:description" content="Directorio de promociones y negocios.">
+    <meta name="twitter:image" content="https://directorio.oficial.pe/assets/img/og-directorio.png?v=promos1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <style>
@@ -81,7 +81,7 @@
 
             <div class="header-search hidden md:flex items-center min-w-0">
                 <form class="relative flex-1 min-w-0" onsubmit="event.preventDefault()">
-                    <input type="search" id="businessSearch" aria-label="Buscar negocios y promociones" placeholder="Buscar negocios y promociones" class="app-input w-full pr-12" autocomplete="off">
+                    <input type="search" id="businessSearch" aria-label="Buscar promociones y negocios" placeholder="Buscar promociones y negocios" class="app-input w-full pr-12" autocomplete="off">
                     <button type="submit" aria-label="Ver resultados" title="Ver resultados" class="app-input-btn">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
                     </button>
@@ -90,30 +90,30 @@
 
             <div id="mobileSearch" class="md:hidden">
                 <form class="relative flex-1" onsubmit="event.preventDefault()">
-                    <input type="search" id="mobileBusinessSearch" aria-label="Buscar negocios y promociones" placeholder="Buscar negocios y promociones" class="app-input w-full pr-12" autocomplete="off">
+                    <input type="search" id="mobileBusinessSearch" aria-label="Buscar promociones y negocios" placeholder="Buscar promociones y negocios" class="app-input w-full pr-12" autocomplete="off">
                     <button type="submit" aria-label="Ver resultados" title="Ver resultados" class="app-input-btn">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
                     </button>
                 </form>
             </div>
 
-            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-inline">Registrar negocio</a>
-            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-mobile">Registrar negocio</a>
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20%28directorio.oficial.pe%29%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-inline">Suscribirse</a>
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20%28directorio.oficial.pe%29%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-mobile">Suscribirse</a>
         </div>
 
         <div class="app-tabbar">
             <nav class="app-tabs" aria-label="Secciones">
-                <a href="./" class="section-tab is-active" data-view="negocios" aria-current="page">
-                    Negocios<span id="countNegocios"></span>
-                </a>
-                <a href="?view=promos" class="section-tab" data-view="promos">
+                <a href="./" class="section-tab is-active" data-view="promos" aria-current="page">
                     Promociones<span id="countPromos"></span>
+                </a>
+                <a href="?view=negocios" class="section-tab" data-view="negocios">
+                    Negocios<span id="countNegocios"></span>
                 </a>
             </nav>
         </div>
     </header>
 
-    <noscript><p class="text-center p-5">Activa JavaScript en tu navegador para consultar los negocios y las promociones.</p><style>#providerGrid{display:none}</style></noscript>
+    <noscript><p class="text-center p-5">Activa JavaScript en tu navegador para consultar las promociones y los negocios.</p><style>#providerGrid{display:none}</style></noscript>
     <section class="app-cats" aria-label="Categorías">
         <div class="app-cats__inner">
             <div class="category-strip">
@@ -130,7 +130,7 @@
 
     <main class="fm-main">
 
-        <h1 class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Directorio de negocios, tiendas y servicios</h1>
+        <h1 class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Directorio de promociones</h1>
 
         <div class="results-panel" id="resultsPanel">
             <div id="resultsToolbar" class="results-toolbar" aria-label="Orden y filtros de resultados">
@@ -189,10 +189,10 @@
 
         <section id="suscripcion" class="fm-cta">
             <div class="fm-cta-inner">
-                <p class="fm-eyebrow">¿Tienes un negocio en el directorio?</p>
-                <h2>Regístrate en el directorio</h2>
-                <p>Publicamos tu tienda con su ubicación, contacto y redes. Es gratis.</p>
-                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20registrar%20mi%20negocio%20en%20Directorio%20(directorio.oficial.pe)." target="_blank" rel="noopener noreferrer">Regístrate</a>
+                <p class="fm-eyebrow">WhatsApp</p>
+                <h2>Suscríbete al directorio</h2>
+                <p>Recibe promociones y novedades por WhatsApp.</p>
+                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20%28directorio.oficial.pe%29%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer">Suscribirme gratis</a>
             </div>
         </section>
     </main>
@@ -259,7 +259,7 @@
         </div>
     </footer>
 
-    <link id="directoryModule" data-install-src="assets/js/install.js?v=ed74f257e925" rel="modulepreload" href="assets/js/directory.js?v=a1237b38a27a">
+    <link id="directoryModule" data-install-src="assets/js/install.js?v=ed74f257e925" rel="modulepreload" href="assets/js/directory.js?v=41c06f6c7ad0">
     <script>
 /* DIRECTORY_BOOT_START */
 // Fuente insertada en el HTML por tools/build.mjs: no requiere otra descarga.
