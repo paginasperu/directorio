@@ -1152,7 +1152,7 @@ function readUrl() {
   state.category = params.get("cat") || "Todos";
   state.floor = params.get("piso") || "Todos";
   state.type = params.get("tipo") || "Todos";
-  const kindParam = params.get("promo");
+  const kindParam = params.get("clase");
   state.promoKind = kindParam === "Regalo" || kindParam === "Premio" ? "Regalo" : "Descuento";
   state.modality = params.get("mod") || "Todos";
   state.price = params.get("precio") || "Todos";
@@ -1172,7 +1172,7 @@ function readUrl() {
   if (layout === "list" || layout === "grid") state.layout = layout;
 
   state.openBusinessId = Number(params.get("negocio")) || null;
-  state.openPromoId = params.get("oferta") || null;
+  state.openPromoId = params.get("promo") || null;
 }
 
 function validateState() {
@@ -1200,7 +1200,7 @@ function syncUrl() {
   if (state.floor !== "Todos") params.set("piso", state.floor);
   if (state.view !== "promos" && state.type !== "Todos") params.set("tipo", state.type);
   if (state.view === "promos") {
-    if (state.promoKind === "Regalo") params.set("promo", "Regalo");
+    if (state.promoKind === "Regalo") params.set("clase", "Regalo");
     if (state.promoKind === "Regalo" && state.modality !== "Todos") params.set("mod", state.modality);
     if (state.promoKind === "Descuento" && state.price !== "Todos") params.set("precio", state.price);
   }
@@ -1208,9 +1208,11 @@ function syncUrl() {
   if (state.sort !== defaultSort(state.view, state.promoKind)) params.set("orden", state.sort);
   if (state.page > 1) params.set("page", String(state.page));
   if (state.layout !== "grid") params.set("layout", state.layout);
-  if (state.openBusinessId) params.set("negocio", String(state.openBusinessId));
-  else if (state.openPromoId) params.set("oferta", String(state.openPromoId));
-
+  if (state.openBusinessId || state.openPromoId) {
+    const detail = state.openBusinessId ? { negocio: state.openBusinessId } : { promo: state.openPromoId };
+    history.replaceState(null, "", "?" + new URLSearchParams(detail));
+    return;
+  }
   const query = params.toString();
   try {
     history.replaceState(null, "", query ? `${location.pathname}?${query}` : location.pathname);
