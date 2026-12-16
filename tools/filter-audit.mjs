@@ -59,7 +59,7 @@ async function audit(width) {
     assert.equal(state.badge,count,label);
     if(type) assert.ok(state.labels.includes('Tipo: '+type),label);
     if(category) assert.ok(state.labels.includes('Categoría: '+category),label);
-    if(floor) assert.ok(state.labels.includes('Piso '+floor),label);
+    if(floor) assert.ok(state.labels.includes(/^-?\d+$/.test(floor) ? 'Piso '+floor : floor),label);
     assert.deepEqual(state.keys,expected,label);
     assert.equal(state.total,rows.length,label);
     assert.equal(state.empty,!rows.length,label);
@@ -255,6 +255,62 @@ async function audit(width) {
   await page.keyboard.press('Escape'); await page.waitForSelector('#modalTitle',{state:'hidden'});
   assert.equal(page.url(),origin+'/?view=negocios');
   await click('.section-tab[data-view="promos"]'); clean();
+  const links = await page.locator('a[href*="suscribirme"]').evaluateAll(nodes => nodes.map(a => a.href));
+  assert.equal(links.length,3);
+  for (const href of links) {
+    const url = new URL(href);
+    assert.equal(url.origin + url.pathname,'https://wa.me/51950141414');
+    assert.equal(url.searchParams.get('text'),`Hola, quiero suscribirme al directorio (${new URL(origin).hostname}) para recibir promociones y novedades por WhatsApp.`);
+  }
+
+  async function allCards(rows, key) {
+    const cards = page.locator('#providerGrid article button[data-'+key+']');
+    for (let n=12; n<rows.length; n+=12) {
+      assert.equal(await cards.count(),n);
+      await click('#loadMore');
+    }
+    assert.equal(await page.isVisible('#loadMore'),false);
+    const ids = await cards.evaluateAll((nodes,k) => nodes.map(node=>node.dataset[k]),key);
+    assert.equal(new Set(ids).size,rows.length);
+    assert.deepEqual(ids.sort(),rows.map(row=>row.id).sort());
+    const broken = await page.locator('#providerGrid img').evaluateAll(async imgs => {
+      const failed = new Set();
+      await Promise.all(imgs.map(async img => {
+        img.loading = 'eager';
+        try { await img.decode(); } catch { failed.add(img.src); }
+        if (!img.naturalWidth) failed.add(img.src);
+      }));
+      return [...failed];
+    });
+    assert.deepEqual(broken,[]);
+  }
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'}); await ready();
+  await allCards(promos,'promo');
+  await click('.section-tab[data-view="negocios"]');
+  await allCards(businesses,'detail');
+
+  // Datos aislados para cubrir casos ausentes del CSV publicado.
+  const categories = ['Computadoras e impresoras','Celulares','Soporte técnico','Partes y accesorios',
+    'Sistemas de seguridad','Impresiones','Diseño gráfico','Zona gamer'];
+  const floors = ['10','Planta baja','Semisótano','2','Sótano','1','','3'];
+  const csv = ['id,nombre,piso,tienda,categoria,banner', ...categories.map((cat,i) =>
+    `${i+1},Local ${i+1},${floors[i]},A${i+1},${cat},`)].join('\n');
+  await page.route('**/data/negocios.csv*',r=>r.fulfill({contentType:'text/csv; charset=utf-8',body:csv}));
+  await page.goto(origin+'/?view=negocios',{waitUntil:'domcontentloaded'}); await ready();
+  const labels = await page.locator('#floorFilter option').allTextContents();
+  assert.deepEqual(labels.slice(1),['Sótano','Semisótano','Planta baja','Piso 1','Piso 2','Piso 3','Piso 10']);
+  await page.selectOption('#sortSelect','piso');
+  assert.deepEqual(await page.locator('#providerGrid [data-detail]').evaluateAll(nodes=>nodes.map(n=>n.dataset.detail)),['5','3','2','6','4','8','1','7']);
+  const icons = new Set();
+  for (const cat of categories) {
+    const item = page.locator('#categoryList [data-category="'+cat+'"]');
+    const name = item.locator('.category-option__name');
+    assert.ok(await name.evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight),cat);
+    icons.add(await item.locator('svg').innerHTML());
+  }
+  assert.equal(icons.size,categories.length);
+  await panel('floor','Semisótano');
+  await check([{id:'3'}],{floor:'Semisótano'});
   assert.deepEqual(errors,[]);
   console.log(origin,width,checks,'OK');
   await page.close();

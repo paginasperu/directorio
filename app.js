@@ -37,7 +37,7 @@ function formatPhone(value) {
 
 function businessCard(profile) {
   const location = [
-    profile.floor ? `Piso ${profile.floor}` : "",
+    profile.floor ? floorLabel(profile.floor) : "",
     profile.unit ? `Local ${profile.unit}` : "",
   ].filter(Boolean).join(" · ");
   const contact = primaryContact(profile);
@@ -139,7 +139,7 @@ function businessDetail(profile, backPromoId) {
   ].filter((social) => social.url);
   const catalog = listValues(profile.catalog);
   const location = [
-    profile.floor ? `Piso ${profile.floor}` : "",
+    profile.floor ? floorLabel(profile.floor) : "",
     profile.unit ? `Local ${profile.unit}` : "",
   ].filter(Boolean).join(" · ");
 
@@ -205,7 +205,7 @@ function promoDetail(promo, backBusinessId) {
           ${profile.logo ? `<img src="${escapeHtml(profile.logo || "")}" alt="" width="44" height="44">` : ""}
           <span class="d1-offered-info">
             <span class="d1-offered-name">${escapeHtml(profile.name || "")}</span>
-            <span class="d1-offered-meta">${escapeHtml(profile.type || "")}${profile.floor ? ` · Piso ${escapeHtml(profile.floor)}` : ""}</span>
+            <span class="d1-offered-meta">${escapeHtml(profile.type || "")}${profile.floor ? ` · ${escapeHtml(floorLabel(profile.floor))}` : ""}</span>
           </span>
           <span class="d1-offered-link">Ver ficha</span>
         </button>
@@ -289,6 +289,23 @@ const ui = {
   categoryFilter: $("#categoryFilter"),
 };
 
+function floorLabel(value) {
+  return /^-?\d+$/.test(value) ? `Piso ${value}` : value;
+}
+
+function floorRank(value) {
+  if (!value) return Infinity;
+  const name = normalize(value);
+  if (name === "sotano") return -2;
+  if (name === "semisotano") return -1;
+  if (name === "planta baja") return 0;
+  return Number.isFinite(Number(value)) ? Number(value) : Number.MAX_SAFE_INTEGER;
+}
+
+function compareFloors(a, b) {
+  return floorRank(a) - floorRank(b) || collator.compare(a || "", b || "");
+}
+
 const collator = new Intl.Collator("es-PE", { sensitivity: "base" });
 
 const priceBands = [
@@ -344,9 +361,9 @@ function categoriesForCurrentView() {
 
 function setupFilters() {
   const floors = [...new Set(state.profiles.map((profile) => profile.floor).filter(Boolean))]
-    .sort((a, b) => Number(a) - Number(b));
+    .sort(compareFloors);
   if (!state.loading.negocios && !state.loadErrors.negocios && !floors.includes(state.floor)) state.floor = "Todos";
-  fillSelect(ui.floor, [{ value: "Todos", label: "Todos los pisos" }, ...floors.map((floor) => ({ value: floor, label: `Piso ${floor}` }))], state.floor);
+  fillSelect(ui.floor, [{ value: "Todos", label: "Todos los pisos" }, ...floors.map((floor) => ({ value: floor, label: floorLabel(floor) }))], state.floor);
 
   fillSelect(ui.precio, priceBands.map(({ value, label }) => ({ value, label })), state.promoPrecio);
 
@@ -388,7 +405,7 @@ function matchesPromo(promo, ignoreCategory = false, ignoreType = false) {
 function sortedBusinesses(list) {
   const result = [...list];
   if (state.bizSort === "name") result.sort((a, b) => collator.compare(a.name, b.name));
-  else if (state.bizSort === "piso") result.sort((a, b) => Number(a.floor) - Number(b.floor) || collator.compare(a.name, b.name));
+  else if (state.bizSort === "piso") result.sort((a, b) => compareFloors(a.floor, b.floor) || collator.compare(a.name, b.name));
   else result.sort((a, b) => b.promos.length - a.promos.length || collator.compare(a.name, b.name));
   return result;
 }
@@ -410,6 +427,14 @@ function sortedPromos(list) {
 /* ---------- render ---------- */
 
 const categoryMenuIcons = {
+  "Computadoras e impresoras": '<path d="M3 4h18v13H3zM12 17v4M7 21h10"/>',
+  "Celulares": '<path d="M6 2h12v20H6zM11 19h2M10 5h4"/>',
+  "Soporte técnico": '<path d="M14 6a5 5 0 0 0-6 6L2 18l4 4 6-6a5 5 0 0 0 6-6l-4 4-4-4z"/>',
+  "Partes y accesorios": '<path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  "Sistemas de seguridad": '<path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6"/>',
+  "Impresiones": '<path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/>',
+  "Diseño gráfico": '<path d="M3 21l2-6L17 3l4 4L9 19zM5 15l4 4M14 6l4 4"/>',
+  "Zona gamer": '<path d="M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6M6 11h4M8 9v4M15 12h.2M18 10h.2"/>',
   Todos: '<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/>',
   Moda: '<path d="m8.5 4-4 2.5 2 3.2 2-1.1V20h7V8.6l2 1.1 2-3.2-4-2.5-1.6 1.5h-3.8L8.5 4Z"/>',
   Motos: '<circle cx="6" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/><path d="M6 17h5l3-6h4M9 17l2.5-6"/>',
@@ -593,7 +618,7 @@ function renderActiveFilters() {
   if (query) add(`Buscar: ${query}`, "search");
   if (state.category !== "Todos") add(`Categoría: ${state.category}`, "category");
   if (state.view === "negocios") {
-    if (state.floor !== "Todos") add(`Piso ${state.floor}`, "floor");
+    if (state.floor !== "Todos") add(floorLabel(state.floor), "floor");
   } else {
     if (state.promoTipo !== "Todos") add(`Tipo: ${state.promoTipo}`, "type");
     if (state.promoTipo === "Descuento" && state.promoPrecio !== "Todos") {

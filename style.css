@@ -917,6 +917,14 @@
 
 .app-cats .category-option:hover { background: none; }
 
+.app-cats [data-category] .category-option__name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 14px;
+  text-align: center;
+}
+
 .app-cats .category-option__icon {
   display: grid;
   place-items: center;
