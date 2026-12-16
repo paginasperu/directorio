@@ -1,5 +1,3 @@
-Cada vez que inicies o retomes una tarea en esta repo:
-1. Lee el [README global de docs](https://github.com/paginasperu/docs/blob/main/README.md).
-2. Lee el [README privado de Directorio](https://github.com/paginasperu/docs/blob/main/directorio/README.md) y su [changelog](https://github.com/paginasperu/docs/blob/main/directorio/changelog.md).
+# AGENTS
 
-Si no puedes acceder a alguno, avisa antes de hacer cambios.
+Leer README.md, directorio/README.md, directorio/changelog.md y directorio/guia-nuevas-demos.md en el repo privado paginasperu/docs. Pruebas locales y en producción obligatorias. Publicar solo con autorización del propietario.
