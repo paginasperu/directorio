@@ -16,7 +16,8 @@ COPY (
     SELECT
       TRY_CAST(id AS INTEGER) AS id,
       nombre,
-      TRY_CAST(piso AS INTEGER) AS piso,
+      CASE WHEN regexp_full_match(piso, '-?[0-9]+')
+           THEN to_json(TRY_CAST(piso AS BIGINT)) ELSE to_json(piso) END AS piso,
       tienda,
       whatsapp,
       telefono_fijo,
@@ -30,8 +31,9 @@ COPY (
       catalogo,
       busqueda,
       replace(logo, 'data/images/', 'data/img/') AS logo,
-      replace(banner, 'data/images/', 'data/img/') AS banner
-    FROM read_csv('data/negocios.csv', header = true, all_varchar = true)
+      replace(banner, 'data/images/', 'data/img/') AS banner,
+      to_json(business)->>'web' AS web
+    FROM read_csv('data/negocios.csv', header = true, all_varchar = true) AS business
   ),
   p AS (
     SELECT
