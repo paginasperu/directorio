@@ -39,7 +39,7 @@ window.addEventListener("appinstalled", markInstalled);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkInstalled();
 });
-const snooze = "cyberplaza.install.snoozedUntil";
+const snooze = "directorio.moderno.install.snoozedUntil";
 const GRID_BATCH_SIZE = 36;
 function showBanner() {
   let later = false;
@@ -271,7 +271,7 @@ export async function start() {
         .replace(/[^a-z0-9]/g, "");
   search.innerHTML =
     ico(5) +
-    '<input id=searchInput type=search aria-label="Buscar en Cyber Plaza" placeholder="Busca">' +
+    '<input id=searchInput type=search aria-label="Buscar en Directorio OFICIAL" placeholder="Busca">' +
     '<button id=clearSearch type=button aria-label="Borrar búsqueda" aria-controls=searchInput hidden>' +
     ico(6) +
     "</button>";
@@ -1077,7 +1077,7 @@ export async function start() {
         "Acerca del directorio",
         "<p class=about-copy>" +
           esc(
-            "Este directorio web es gratuito e independiente. Usa el nombre Cyber Plaza de forma genérica sin que tenga relación con algún lugar comercial o negocio, no usa ni representa alguna marca de terceros. El objetivo de este sitio es dar publicidad gratuita a los negocios locales y permitir que las personas encuentren más rápido lo que necesitan.",
+            "Esta es una demostración de Directorio de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
           ) +
           "</p>",
       );
@@ -1135,7 +1135,7 @@ export async function start() {
       i = list.indexOf(r),
       locations = b.locations || [b],
       hasAnyWhatsApp = locations.some((location) => !!location.whatsapp),
-      name = b.nombre || "Cyber Plaza",
+      name = b.nombre || "Directorio OFICIAL",
       loc =
         locations.length > 1
           ? locations.length + " locales"

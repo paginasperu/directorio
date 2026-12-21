@@ -30,7 +30,7 @@ try {
   await page.locator("#installApp").click();
   assert.ok(await page.locator("#installBanner").isVisible(), "Cancelar conserva el aviso");
   await page.locator("#dismissInstall").click();
-  const until = await page.evaluate(() => Number(localStorage.getItem("cyberplaza.install.snoozedUntil")));
+  const until = await page.evaluate(() => Number(localStorage.getItem("directorio.moderno.install.snoozedUntil")));
   assert.ok(Math.abs(until - Date.now() - 30 * 86400000) < 10000, "Pausa de 30 días");
   await page.reload();
   assert.ok(await page.locator("#installBanner").isHidden(), "La pausa persiste");
@@ -39,7 +39,7 @@ try {
   assert.match(await page.locator("#panel").innerText(), /Instalar aplicación/);
   await page.locator("#panel").evaluate(panel => panel.close());
   await page.evaluate(() => {
-    localStorage.removeItem("cyberplaza.install.snoozedUntil");
+    localStorage.removeItem("directorio.moderno.install.snoozedUntil");
     const e = new Event("beforeinstallprompt", { cancelable: true });
     e.prompt = async () => {};
     e.userChoice = Promise.resolve({ outcome: "accepted" });
@@ -70,6 +70,7 @@ try {
   const iphone = await mobile.newPage();
   await iphone.goto(origin);
   await iphone.locator("#installBanner").waitFor({ state: "visible" });
+  assert.equal(await iphone.locator("#installBanner strong").innerText(), "Instala la app oficial");
   await iphone.locator("#installApp").click();
   assert.match(await iphone.locator("#panel").innerText(), /Safari.*Compartir.*Añadir a pantalla de inicio/s);
   console.log("OK guía de instalación en iPhone simulado");

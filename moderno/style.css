@@ -54,6 +54,16 @@ header {
   top: 0;
   z-index: 2;
 }
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.brand-logo img {
+  display: block;
+  width: 32px;
+  height: auto;
+}
 #search {
   display: flex;
   align-items: center;
@@ -481,6 +491,8 @@ select {
     padding: 0 8px 0 12px;
     gap: 4px;
   }
+  .brand-logo { margin-right: 7px; }
+  .brand-logo img { width: 32px; }
   #search {
     flex: 1;
     min-width: 0;

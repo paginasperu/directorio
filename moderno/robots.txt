@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cyberplaza.oficial.pe/sitemap.xml
+Sitemap: https://directorio.oficial.pe/moderno/sitemap.xml

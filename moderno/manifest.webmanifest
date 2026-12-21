@@ -1,7 +1,7 @@
 {
-  "name": "Cyber Plaza",
-  "short_name": "Cyber Plaza",
-  "description": "Explora negocios, descuentos y premios de Cyber Plaza.",
+  "name": "Directorio OFICIAL",
+  "short_name": "Directorio OFICIAL",
+  "description": "Explora negocios, descuentos y premios en Directorio OFICIAL.",
   "start_url": "./",
   "related_applications": [
     {
@@ -15,12 +15,12 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "assets/img/icon-192.png",
+      "src": "assets/img/icon-oficial-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "assets/img/icon-512.png",
+      "src": "assets/img/icon-oficial-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -4,7 +4,7 @@ import { parseCsv } from "../assets/js/csv.js";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 const live = process.argv.includes("--live");
-const base = live ? "https://cyberplaza.oficial.pe/" : "http://127.0.0.1:8765/";
+const base = live ? "https://directorio.oficial.pe/moderno/" : "http://127.0.0.1:4173/moderno/";
 const browser = await chromium.launch({
   headless: true,
   ...(process.platform === "win32" ? { channel: "chrome" } : {}),

@@ -232,7 +232,7 @@ async function run(width) {
     "2.05px",
   );
   assert.equal(await p.locator("#installBanner img").count(), 0);
-  assert.equal(await p.locator("#installBanner strong").innerText(), "Aplicación Cyber Plaza");
+  assert.equal(await p.locator("#installBanner strong").innerText(), "Instala la app oficial");
   assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
   assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).borderTopWidth), "2px");
   assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).minHeight), "34px");
@@ -312,7 +312,7 @@ async function run(width) {
   await click("#about");
   assert.equal(
     await p.locator("#panel .about-copy").innerText(),
-    "Este directorio web es gratuito e independiente. Usa el nombre Cyber Plaza de forma genérica sin que tenga relación con algún lugar comercial o negocio, no usa ni representa alguna marca de terceros. El objetivo de este sitio es dar publicidad gratuita a los negocios locales y permitir que las personas encuentren más rápido lo que necesitan.",
+    "Esta es una demostración de Directorio de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
   );
   await p.keyboard.press("Escape");
   await nav(4);

@@ -64,7 +64,7 @@
     } else {
       retry.onclick = run;
     }
-    console.error("No se pudo iniciar Cyber Plaza", lastError);
+    console.error("No se pudo iniciar Directorio OFICIAL", lastError);
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
     document.getElementById("resultsCount").textContent =

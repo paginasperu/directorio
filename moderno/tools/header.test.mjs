@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8");
-test("V2 usa portada y metadatos de Cyber Plaza", () => {
+test("La demo usa la identidad de Directorio OFICIAL", () => {
   const h = read("index.html");
   for (const k of [
     "og:title",
@@ -15,10 +15,14 @@ test("V2 usa portada y metadatos de Cyber Plaza", () => {
   ])
     assert.ok(h.includes(k));
   assert.ok(!h.includes("datos.js"));
+  assert.ok(!h.includes("Cyber Plaza"));
+  assert.match(h, /favicon-oficial\.svg/);
+  assert.match(h, /og-directorio\.png/);
 });
 test("Instalación desde moderno", () => {
   const m = JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url, "./");
+  assert.equal(m.name, "Directorio OFICIAL");
   for (const i of m.icons) assert.ok(read(i.src).length);
 });
 test("Página de error vuelve a inicio", () =>
