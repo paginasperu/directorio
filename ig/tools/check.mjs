@@ -106,7 +106,7 @@ for (const file of htmlFiles) {
   for (const reference of new Set(references)) {
     const target = resolve(
       reference.startsWith("/") ? root : base,
-      reference.replace(/^\/moderno\//, "").replace(/^\//, ""),
+      reference.replace(/^\/ig\//, "").replace(/^\//, ""),
     );
     if (!existsSync(target))
       problems.push(`${file.replace(root + "\\", "")} -> ${reference}`);

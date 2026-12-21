@@ -5,7 +5,7 @@ const dismiss = document.querySelector('#dismissInstall');
 const guide = document.querySelector('#installGuide');
 const guideNote = guide.querySelector('#installGuideNote');
 const standalone = window.matchMedia('(display-mode: standalone)');
-const key = 'directorio.moderno.install.snoozedUntil';
+const key = 'directorio.ig.install.snoozedUntil';
 const cooldown = 30 * 24 * 60 * 60 * 1000;
 let promptEvent;
 let installed = false;

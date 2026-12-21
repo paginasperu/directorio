@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Directorio OFICIAL</title>
+    <meta
+      name="description"
+      content="Explora negocios, descuentos y premios en la demo de Directorio OFICIAL."
+    />
+    <link rel="canonical" href="https://directorio.oficial.pe/ig/" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/img/favicon-oficial.svg?v=20235d7c4aaf" />
+    <link rel="apple-touch-icon" href="assets/img/icon-oficial-192.png?v=1739cedc0c13" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Directorio OFICIAL" />
+    <meta property="og:url" content="https://directorio.oficial.pe/ig/" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      property="og:title"
+      content="Directorio OFICIAL"
+    />
+    <meta
+      property="og:description"
+      content="Directorio web de negocios, descuentos y premios."
+    />
+    <meta
+      property="og:image"
+      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Directorio OFICIAL"
+    />
+    <meta
+      name="twitter:title"
+      content="Directorio OFICIAL"
+    />
+    <meta
+      name="twitter:description"
+      content="Directorio web de negocios, descuentos y premios."
+    />
+    <meta
+      name="twitter:image"
+      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Directorio OFICIAL"
+    />
+    <link rel="stylesheet" href="style.css?v=1ecf2ae1e6b9" />
+    <link
+      rel="modulepreload"
+      id="directoryModule"
+      href="assets/js/directory.js?v=ebe4a588de91"
+    />
+  </head>
+  <body>
+    <h1 class="sr">
+      Directorio OFICIAL · Negocios, descuentos y premios
+    </h1>
+    <div id="resultsCount" class="sr" role="status"></div>
+    <section id="loadError" hidden>
+      <p></p>
+      <button>Reintentar</button>
+    </section>
+    <noscript
+      >Activa JavaScript para explorar los negocios del directorio.</noscript
+    >
+
+    <aside id="installBanner" hidden><strong>Instala la app oficial</strong><button id="installApp">Instalar</button><button id="dismissInstall">Ahora no</button></aside>
+    <script>
+      // Resolve visibility before the header is painted, even on a slow network.
+      (() => {
+        let dismissed = false;
+        try {
+          dismissed = Number(localStorage.getItem("directorio.ig.install.snoozedUntil")) > Date.now();
+        } catch {}
+        const ua = navigator.userAgent;
+        const supported = /Chrome|Chromium|Edg\//.test(ua) ||
+          (/iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua));
+        document.getElementById("installBanner").hidden = dismissed || !supported ||
+          matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      })();
+    </script>
+    <div id="headerOrigin" aria-hidden="true"></div>
+    <header>
+      <a class="brand-logo" href="/ig/" aria-label="OFICIAL, inicio del directorio"><img src="assets/img/favicon-oficial.svg?v=20235d7c4aaf" alt="OFICIAL" width="32" height="32" /></a>
+      <div id="search" role="search"></div
+      ><button id="filters" aria-label="Filtros"></button>
+    </header>
+    <div id="categoryWrap" data-loading="true" aria-busy="true">
+      <button id="categoryBack" type="button" aria-label="Ver categorías anteriores" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+      </button>
+      <div id="categoryBar" role="group" aria-label="Filtrar por categoría">
+        <i class="category-skeleton" aria-hidden="true"></i>
+        <i class="category-skeleton" aria-hidden="true"></i>
+        <i class="category-skeleton" aria-hidden="true"></i>
+        <i class="category-skeleton" aria-hidden="true"></i>
+      </div>
+      <button id="categoryArrow" type="button" aria-label="Ver más categorías" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
+    </div>
+    <nav></nav>
+    <div id="hint" role="status"></div>
+    <div id="sectionStatus" role="status" hidden></div><main id="grid"></main>
+    <p id="empty" hidden></p>
+    <dialog id="panel"></dialog>
+    <dialog id="post"></dialog>
+
+    <script>
+      /* DIRECTORY_BOOT_START */
+// Fuente insertada en el HTML por tools/build.mjs: no requiere otra descarga.
+(() => {
+  const entry = document.getElementById("directoryModule").href;
+  const panel = document.getElementById("loadError");
+  const grid = document.getElementById("grid");
+  const retry = panel.querySelector("button");
+  let running = false;
+  let generation = 0;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function run() {
+    if (running) return;
+    running = true;
+    panel.hidden = true;
+    grid.setAttribute("aria-busy", "true");
+    grid.innerHTML = '<i aria-hidden="true"></i>'.repeat(12);
+    document.getElementById("resultsCount").textContent = "Cargando…";
+    let app;
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const url = new URL(entry);
+      // Solo un fallo crea otra URL; las visitas normales aprovechan su caché.
+      if (generation) url.searchParams.set("recovery", String(generation));
+      generation++;
+      let timer;
+      try {
+        app = await Promise.race([
+          import(url.href),
+          new Promise((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error("El programa no terminó de descargar")),
+              8000,
+            );
+          }),
+        ]);
+        break;
+      } catch (error) {
+        lastError = error;
+        console.error(error);
+        document.getElementById("resultsCount").textContent = "Reconectando…";
+        if (attempt < 2) await wait(attempt === 0 ? 500 : 1500);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    if (app) {
+      retry.onclick = null;
+      try {
+        await app.start();
+        // La instalación es opcional; tampoco demora DOMContentLoaded.
+        const install =
+          document.getElementById("directoryModule").dataset.installSrc;
+        if (install)
+          void import(new URL(install, location.href).href).catch(
+            console.error,
+          );
+        running = false;
+        return;
+      } catch (error) {
+        lastError = error;
+        // No repetir la inicialización si ya llegó a registrar eventos.
+        retry.onclick = run;
+      }
+    } else {
+      retry.onclick = run;
+    }
+    console.error("No se pudo iniciar Directorio OFICIAL", lastError);
+    grid.replaceChildren();
+    grid.setAttribute("aria-busy", "false");
+    document.getElementById("resultsCount").textContent =
+      "No se pudo abrir el directorio";
+    panel.querySelector("p").textContent =
+      "No pudimos completar la conexión. Puedes intentarlo de nuevo.";
+    panel.hidden = false;
+    running = false;
+  }
+  window.addEventListener("online", () => {
+    if (!panel.hidden) run();
+  });
+  void run();
+})();
+/* DIRECTORY_BOOT_END */
+    </script>
+  </body>
+</html>

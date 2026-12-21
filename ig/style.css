@@ -1162,3 +1162,13 @@ body:has(#loadError:not([hidden])) nav {
   aspect-ratio: 3/4;
   background: #f3f4f6;
 }
+
+#categoryBar{scrollbar-width:none}#categoryBar::-webkit-scrollbar{display:none}
+@media(min-width:761px) and (hover:hover), (min-width:761px) and (pointer:fine){
+ nav button:is(:hover,:focus-visible)::after{content:attr(data-label);position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);background:#191a20;color:white;border-radius:8px;font:600 13px/1.3 system-ui;padding:8px 12px;white-space:nowrap;pointer-events:none;z-index:6}
+}
+#grid button .sample{position:absolute;bottom:7px;left:7px;color:white;background:#141620a8;border-radius:5px;font:500 11px/1.4 system-ui;padding:2px 6px}
+.demo-note{display:block;color:#606470;margin:12px 0;font-size:12px}
+@media (min-width: 761px) {
+  #grid:not(:empty) { padding-bottom: 40px; }
+}

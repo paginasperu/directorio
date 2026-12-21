@@ -2,7 +2,7 @@ import { chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 
 const browser = await chromium.launch({ headless: true });
-const origin = "http://127.0.0.1:4173/moderno";
+const origin = "http://127.0.0.1:4173/instagram";
 const contexts = [];
 try {
   const desktop = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -30,7 +30,7 @@ try {
   await page.locator("#installApp").click();
   assert.ok(await page.locator("#installBanner").isVisible(), "Cancelar conserva el aviso");
   await page.locator("#dismissInstall").click();
-  const until = await page.evaluate(() => Number(localStorage.getItem("directorio.moderno.install.snoozedUntil")));
+  const until = await page.evaluate(() => Number(localStorage.getItem("directorio.ig.install.snoozedUntil")));
   assert.ok(Math.abs(until - Date.now() - 30 * 86400000) < 10000, "Pausa de 30 días");
   await page.reload();
   assert.ok(await page.locator("#installBanner").isHidden(), "La pausa persiste");
@@ -39,7 +39,7 @@ try {
   assert.match(await page.locator("#panel").innerText(), /Instalar aplicación/);
   await page.locator("#panel").evaluate(panel => panel.close());
   await page.evaluate(() => {
-    localStorage.removeItem("directorio.moderno.install.snoozedUntil");
+    localStorage.removeItem("directorio.ig.install.snoozedUntil");
     const e = new Event("beforeinstallprompt", { cancelable: true });
     e.prompt = async () => {};
     e.userChoice = Promise.resolve({ outcome: "accepted" });

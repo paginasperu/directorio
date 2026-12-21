@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://directorio.oficial.pe/ig/sitemap.xml

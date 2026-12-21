@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://directorio.oficial.pe/moderno/sitemap.xml

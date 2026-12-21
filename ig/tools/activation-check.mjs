@@ -113,7 +113,7 @@ try {
   const wa = p.locator("#post .cta").first();
   assert.ok(
     decodeURIComponent(await wa.getAttribute("href")).includes(
-      "https://directorio.oficial.pe/moderno/",
+      "https://directorio.oficial.pe/ig/",
     ),
   );
   await p.setViewportSize({ width: 1280, height: 634 });

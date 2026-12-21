@@ -19,11 +19,11 @@ test("La demo usa la identidad de Directorio OFICIAL", () => {
   assert.match(h, /favicon-oficial\.svg/);
   assert.match(h, /og-directorio\.png/);
 });
-test("Instalación desde moderno", () => {
+test("Instalación desde instagram", () => {
   const m = JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url, "./");
   assert.equal(m.name, "Directorio OFICIAL");
   for (const i of m.icons) assert.ok(read(i.src).length);
 });
 test("Página de error vuelve a inicio", () =>
-  assert.match(read("404.html"), /href="\/moderno\/"/));
+  assert.match(read("404.html"), /href="\/ig\/"/));

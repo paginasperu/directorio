@@ -6,7 +6,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://directorio.oficial.pe/moderno/manifest.webmanifest"
+      "url": "https://directorio.oficial.pe/ig/manifest.webmanifest"
     }
   ],
   "scope": "./",

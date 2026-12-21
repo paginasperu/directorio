@@ -39,7 +39,7 @@ window.addEventListener("appinstalled", markInstalled);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkInstalled();
 });
-const snooze = "directorio.moderno.install.snoozedUntil";
+const snooze = "directorio.ig.install.snoozedUntil";
 const GRID_BATCH_SIZE = 36;
 function showBanner() {
   let later = false;
@@ -277,16 +277,16 @@ export async function start() {
     "</button>";
   const q = $("#searchInput"),
     clearSearch = $("#clearSearch"),
-    sections = ["Inicio", "Descuentos", "Premios", "Menú"];
+    sections = ["Negocios", "Descuentos", "Premios", "Menú"];
   $("nav").innerHTML = sections
     .map(
       (s, i) =>
-        '<button title="' +
+        '<button data-label="' +
         s +
         '" aria-label="' +
         s +
         '">' +
-        ico(i) +
+        (i ? ico(i) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') +
         "</button>",
     )
     .join("");
@@ -383,9 +383,8 @@ export async function start() {
   function indexData() {
     const promos = all.filter(
       (p) =>
-        p.ejemplo !== "1" &&
         (!p.vigencia_hasta || p.vigencia_hasta >= today) &&
-        (state[0] !== "ready" || locales.some((b) => b.id === p.negocio_id)),
+        (p.ejemplo === "1" || state[0] !== "ready" || locales.some((b) => b.id === p.negocio_id)),
     );
     items.splice(
       0,
@@ -400,7 +399,7 @@ export async function start() {
       0,
       offers.length,
       ...promos.map((p) => ({
-        b: locales.find((b) => b.id === p.negocio_id) || {},
+        b: p.ejemplo === "1" ? {nombre:p.categoria} : locales.find((b) => b.id === p.negocio_id) || {},
         ...p,
       })),
     );
@@ -600,6 +599,7 @@ export async function start() {
       esc((r.titulo || r.nombre) + " " + (r.b.tienda || "")) +
       '">' +
       picture(r) +
+      (r.ejemplo === "1" ? '<span class="sample">Ejemplo</span>' : "") +
       (discountPercent(r)
         ? '<span class=discount-badge aria-hidden=true>−' +
           discountPercent(r) +
@@ -1062,7 +1062,7 @@ export async function start() {
       link(
         "https://wa.me/51950141414?text=" +
           encodeURIComponent(
-            "Hola, " + msg + " en https://directorio.oficial.pe/moderno/",
+            "Hola, " + msg + " en https://directorio.oficial.pe/ig/",
           ),
         title,
       );
@@ -1113,7 +1113,7 @@ export async function start() {
       (b.onclick = () => {
         if (i === 3) return menu();
         if (i === 0 && mode === 0 && location.search)
-          history.replaceState(null, "", "/moderno/");
+          history.replaceState(null, "", "/ig/");
         if (mode === i && !q.value && !Object.values(f).some(Boolean)) {
           scrollTo(0, 0);
           return;
@@ -1122,7 +1122,7 @@ export async function start() {
         history.pushState(
           { view: i },
           "",
-          i === 0 ? "/moderno/" : "/moderno/?tipo=" + (i === 1 ? "descuentos" : "premios"),
+          i === 0 ? "/ig/" : "/ig/?tipo=" + (i === 1 ? "descuentos" : "premios"),
         );
         reset();
       }),
@@ -1137,7 +1137,7 @@ export async function start() {
       hasAnyWhatsApp = locations.some((location) => !!location.whatsapp),
       name = b.nombre || "Directorio OFICIAL",
       loc =
-        locations.length > 1
+        r.ejemplo === "1" ? r.tipo : locations.length > 1
           ? locations.length + " locales"
           : b.tienda
             ? (b.piso === "Semisótano" ? b.piso : "Piso " + b.piso) +
@@ -1285,7 +1285,7 @@ export async function start() {
     const backBar =
       '<div class=back tabindex="-1"><button class="icon close" aria-label="Volver">' +
       ico(7) +
-      "</button>Explorar</div>";
+      "</button>" + sections[mode] + "</div>";
     const markup =
       '<div class=sheet data-business="' +
       esc(b.id || r.negocio_id) +
@@ -1315,7 +1315,7 @@ export async function start() {
       (!details && !contactItems && !p
         ? '<p class="number">Consulta directamente en el local.</p>'
         : "") +
-      contactBlock +
+      (r.ejemplo === "1" ? '<small class="demo-note">Ejemplo · Sin compra ni participación disponible</small>' : contactBlock) +
       '</div><div class="actions row">' +
       (b.whatsapp
         ? '<a class=cta aria-label="Contactar por WhatsApp" target=_blank rel=noopener href="https://wa.me/' +
@@ -1324,7 +1324,7 @@ export async function start() {
           encodeURIComponent(
             "Hola, vi " +
               (r.titulo || name) +
-              " en https://directorio.oficial.pe/moderno/ y quisiera más información.",
+              " en https://directorio.oficial.pe/ig/ y quisiera más información.",
           ) +
           '">' +
           glyph("whatsapp") +
@@ -1372,7 +1372,7 @@ export async function start() {
     post.innerHTML = mobile.matches
       ? backBar + "<div id=stream></div>"
       : markup + arrows;
-    post.setAttribute("aria-label", "Explorar");
+    post.setAttribute("aria-label", sections[mode]);
     if (!post.open) post.showModal();
     if (mobile.matches)
       post.querySelector(".back").focus({ preventScroll: true });
@@ -1450,7 +1450,7 @@ export async function start() {
       history.replaceState(
         { view: mode },
         "",
-        mode ? "/moderno/?tipo=" + sections[mode].toLowerCase() : "/moderno/",
+        mode ? "/ig/?tipo=" + sections[mode].toLowerCase() : "/ig/",
       );
       post.close();
     }
@@ -1508,7 +1508,7 @@ export async function start() {
       if (u.has("promo") || u.has("negocio")) {
         pop(
           "Ficha no disponible",
-          '<p>Este enlace ya no está disponible.</p><button class=apply onclick="panel.close()">Volver a Explorar</button>',
+          '<p>Este enlace ya no está disponible.</p><button class=apply onclick="panel.close()">Volver a Negocios</button>',
         );
         history.replaceState(null, "", location.pathname);
       }
