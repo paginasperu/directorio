@@ -2187,3 +2187,17 @@ html:not(.install-promotion) .install-banner,
 .app-cats__inner.with-arrows:has(.cat-nav--next:enabled) #categoryList{clip-path:inset(0 20px 0 0)}
 .app-cats__inner.with-arrows:has(.cat-nav--prev:enabled):has(.cat-nav--next:enabled) #categoryList{clip-path:inset(0 20px 0 35px)}
 }
+
+/* Clásica: totales, búsqueda y etiquetas de promoción */
+#siteHeader .section-tab{text-transform:uppercase;gap:6px;display:inline-flex;align-items:center}
+#siteHeader .section-tab span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 7px;border-radius:20px;color:#48515f;background:#edf0f4;font-size:12px;font-weight:600;line-height:1}
+@media(max-width:360px){#siteHeader .section-tab{font-size:13px;gap:4px}#siteHeader .app-tabs{gap:14px}}
+#siteHeader .app-search-row input[type=search]{background:#f5f6f8;border:1px solid #d5dae1;color:#161b23}
+#siteHeader .app-search-row input[type=search]:focus{background:white;border-color:#0069c7}
+#siteHeader .app-search-row .subscribe-soft{color:#005cbd;align-items:center;gap:6px;white-space:nowrap}
+#providerGrid .d1-promo{background:#075fb4;color:white}
+#providerGrid .d1-promo[data-kind="Sorteo"]{background:#ffcf71;color:#482900}
+#providerGrid .d1-promo[data-kind="Concurso"]{background:#6341c5}
+#providerGrid .d1-promo.is-discount{background:#087539}
+#providerGrid :is(.d1-pcard-biz,.d1-loc,.d1-meta,.d1-desc,.d1-pcard-price s){color:#424d5c}
+#providerGrid .d1-pcard-biz button{color:#202938}

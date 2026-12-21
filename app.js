@@ -79,7 +79,7 @@ function promoCard(promo) {
   const cover = `<span class="d1-cover">
     ${promo.image ? `<img class="d1-banner" src="${escapeHtml(promo.image)}" alt="" width="600" height="300" loading="lazy" decoding="async">` : ""}
     <span class="d1-cat">${escapeHtml(promo.category)}</span>
-    <span class="${badgeClass}">${escapeHtml(badge)}</span>
+    <span class="${badgeClass}" data-kind="${escapeHtml(promo.kind)}">${escapeHtml(badge)}</span>
   </span>`;
 
   return `<article class="d1-pcard${promo.discounted > 0 ? "" : " d1-pcard--free"}">

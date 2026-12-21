@@ -26,7 +26,7 @@ var b=e=>String(e??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().to
   </article>`}function Ve(e){let t=A(e),s=t?Math.round(t/e.regular*100):0,r=s?`-${s}%`:e.kind,n=s?"d1-promo is-discount":"d1-promo",c=`<span class="d1-cover">
     ${e.image?`<img class="d1-banner" src="${l(e.image)}" alt="" width="600" height="300" loading="lazy" decoding="async">`:""}
     <span class="d1-cat">${l(e.category)}</span>
-    <span class="${n}">${l(r)}</span>
+    <span class="${n}" data-kind="${l(e.kind)}">${l(r)}</span>
   </span>`;return`<article class="d1-pcard${e.discounted>0?"":" d1-pcard--free"}">
     <button type="button" class="d1-hit" data-promo="${l(e.id)}">
       ${c}
