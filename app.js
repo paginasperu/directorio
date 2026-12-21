@@ -462,8 +462,8 @@ function renderCategories(counts) {
     renderPromoTypes(counts);
     return;
   }
+  const left = ui.categoryList.classList.contains("category-list--promo-types") ? 0 : ui.categoryList.scrollLeft;
   ui.categoryList.classList.remove("category-list--promo-types");
-  const left = ui.categoryList.scrollLeft;
   const categories = ["Todos", ...categoriesForCurrentView()].sort((a, b) => a === "Todos" ? -1 : b === "Todos" ? 1 : collator.compare(a, b));
   const fragment = document.createDocumentFragment();
   categories.forEach((category) => {
@@ -495,7 +495,7 @@ function renderCategories(counts) {
 }
 
 function renderPromoTypes(counts) {
-  const left = ui.categoryList.scrollLeft;
+  const left = ui.categoryList.classList.contains("category-list--promo-types") ? ui.categoryList.scrollLeft : 0;
   const items = [{ value: "Todos", label: "Todas", slug: "", icon: categoryMenuIcons.Todos }, ...promoTypeTabs];
   const fragment = document.createDocumentFragment();
   ui.categoryList.classList.add("category-list--promo-types");
@@ -527,11 +527,13 @@ function renderPromoTypes(counts) {
   updateCategoryNav();
 }
 
+const categoryPointer = matchMedia("(any-pointer: fine), (hover: hover)");
 function updateCategoryNav() {
   const prev = $(".cat-nav--prev");
   const next = $(".cat-nav--next");
   if (!prev || !next || !ui.categoryList) return;
   const max = ui.categoryList.scrollWidth - ui.categoryList.clientWidth;
+  ui.categoryList.closest(".app-cats__inner")?.classList.toggle("with-arrows", categoryPointer.matches && max > 1);
   prev.disabled = ui.categoryList.scrollLeft <= 2;
   next.disabled = ui.categoryList.scrollLeft >= max - 2;
 }
@@ -540,8 +542,15 @@ function setupCategoryNav() {
   const prev = $(".cat-nav--prev");
   const next = $(".cat-nav--next");
   if (!prev || !next) return;
-  prev.addEventListener("click", () => ui.categoryList.scrollBy({ left: -320, behavior: "smooth" }));
-  next.addEventListener("click", () => ui.categoryList.scrollBy({ left: 320, behavior: "smooth" }));
+  function move(direction) {
+    const step = Math.max(64, Math.min(320, ui.categoryList.clientWidth - 108));
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    ui.categoryList.scrollBy({ left: direction * step, behavior });
+  }
+  prev.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  categoryPointer.addEventListener("change", updateCategoryNav);
+  document.fonts.ready.then(updateCategoryNav);
   ui.categoryList.addEventListener("scroll", updateCategoryNav, { passive: true });
   window.addEventListener("resize", updateCategoryNav);
   updateCategoryNav();
