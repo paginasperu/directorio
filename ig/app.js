@@ -271,7 +271,7 @@ export async function start() {
         .replace(/[^a-z0-9]/g, "");
   search.innerHTML =
     ico(5) +
-    '<input id=searchInput type=search aria-label="Buscar en Directorio OFICIAL" placeholder="Busca">' +
+    '<input id=searchInput type=search aria-label="Buscar en Directorio de negocios" placeholder="Busca">' +
     '<button id=clearSearch type=button aria-label="Borrar búsqueda" aria-controls=searchInput hidden>' +
     ico(6) +
     "</button>";
@@ -1135,7 +1135,7 @@ export async function start() {
       i = list.indexOf(r),
       locations = b.locations || [b],
       hasAnyWhatsApp = locations.some((location) => !!location.whatsapp),
-      name = b.nombre || "Directorio OFICIAL",
+      name = b.nombre || "Directorio de negocios",
       loc =
         r.ejemplo === "1" ? r.tipo : locations.length > 1
           ? locations.length + " locales"

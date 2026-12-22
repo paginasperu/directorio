@@ -219,7 +219,7 @@ function promoDetail(promo, backBusinessId) {
 
 
 const state = {
-  view: "promos",
+  view: "negocios",
   category: "Todos",
   search: "",
   floor: "Todos",
@@ -287,6 +287,7 @@ const ui = {
   promoFilters: $("#promoFilters"),
   floor: $("#floorFilter"),
   precio: $("#precioFilter"),
+  promoType: $("#promoTypeFilter"),
   categoryFilter: $("#categoryFilter"),
 };
 
@@ -366,6 +367,7 @@ function setupFilters() {
   if (!state.loading.negocios && !state.loadErrors.negocios && !floors.includes(state.floor)) state.floor = "Todos";
   fillSelect(ui.floor, [{ value: "Todos", label: "Todos los pisos" }, ...floors.map((floor) => ({ value: floor, label: floorLabel(floor) }))], state.floor);
 
+  fillSelect(ui.promoType, [{ value: "Todos", label: "Todos los tipos" }, ...promoTypeTabs], state.promoTipo);
   fillSelect(ui.precio, priceBands.map(({ value, label }) => ({ value, label })), state.promoPrecio);
 
   const categories = categoriesForCurrentView();
@@ -504,6 +506,7 @@ function renderPromoTypes(counts) {
     const total = item.value === "Todos" ? counts.total : (counts.byCategory.get(item.value) || 0);
     const params = new URLSearchParams();
     if (item.slug) params.set("tipo", item.slug);
+    else params.set("view", "promos");
     if (state.category !== "Todos") params.set("cat", state.category);
     const query = ui.search.value.trim();
     if (query) params.set("q", query);
@@ -589,6 +592,7 @@ function renderBusinesses() {
     || state.floor !== "Todos";
   const resultNoun = results.length === 1 ? "negocio" : "negocios";
   const resultFound = results.length === 1 ? "encontrado" : "encontrados";
+  state.resultCount = results.length;
   ui.count.textContent = `${results.length} ${resultNoun}${hasCriteria ? ` ${resultFound}` : ""}`;
   ui.empty.querySelector("h3").textContent = "No se encontraron resultados";
   ui.empty.querySelector("button").hidden = false;
@@ -609,6 +613,7 @@ function renderPromos() {
     || state.promoTipo !== "Todos";
   const resultNoun = results.length === 1 ? "promoción" : "promociones";
   const resultFound = results.length === 1 ? "encontrada" : "encontradas";
+  state.resultCount = results.length;
   ui.count.textContent = `${results.length} ${resultNoun}${hasCriteria ? ` ${resultFound}` : ""}`;
   const noPromos = state.promos.length === 0;
   ui.empty.querySelector("h3").textContent = noPromos ? "Próximamente" : "No se encontraron resultados";
@@ -626,11 +631,11 @@ function renderActiveFilters() {
 
   const query = ui.search.value.trim();
   if (query) add(`Buscar: ${query}`, "search");
+  if (state.view === "promos" && state.promoTipo !== "Todos") add(`Tipo: ${state.promoTipo}`, "type");
   if (state.category !== "Todos") add(`Categoría: ${state.category}`, "category");
   if (state.view === "negocios") {
     if (state.floor !== "Todos") add(floorLabel(state.floor), "floor");
   } else {
-    if (state.promoTipo !== "Todos") add(`Tipo: ${state.promoTipo}`, "type");
     if (state.promoTipo === "Descuento" && state.promoPrecio !== "Todos") {
       const band = priceBands.find((item) => item.value === state.promoPrecio);
       if (band) add(`Precio: ${band.label}`, "price");
@@ -638,13 +643,16 @@ function renderActiveFilters() {
   }
 
   const filterCount = chips.length - Number(Boolean(query));
+  ui.reset.disabled = !filterCount;
+  $("#applyFilterDrawer").textContent = state.loading[state.view] || state.loadErrors[state.view]
+    ? "Ver resultados" : `Ver ${state.resultCount} ${state.resultCount === 1 ? "resultado" : "resultados"}`;
   ui.activeFilters.hidden = chips.length === 0;
   ui.activeFilters.innerHTML = chips.length
     ? `${chips.join("")}<button type="button" class="active-filter-clear" data-clear-filter="all">Limpiar todo</button>`
     : "";
   ui.filterCount.textContent = String(filterCount);
   ui.filterCount.hidden = filterCount === 0;
-  ui.filterToggle.setAttribute("aria-label", filterCount ? `Filtrar, ${filterCount} activos` : "Filtrar");
+  ui.filterToggle.setAttribute("aria-label", filterCount ? `Filtrar, ${filterCount} ${filterCount === 1 ? "filtro activo" : "filtros activos"}` : "Filtrar");
 }
 
 function setPromoType(type) {
@@ -657,11 +665,13 @@ function setPromoType(type) {
 }
 
 function clearActiveFilters(key) {
-  if (key === "all") {
-    state.search = "";
+  if (key === "all" || key === "filters") {
     state.category = "Todos";
-    ui.search.value = "";
-    ui.mobileSearch.value = "";
+    if (key === "all") {
+      state.search = "";
+      ui.search.value = "";
+      ui.mobileSearch.value = "";
+    }
     if (state.view === "negocios") {
       state.floor = "Todos";
       ui.floor.value = "Todos";
@@ -720,12 +730,16 @@ function render({ keepPage = false } = {}) {
   }
   ui.bizFilters.classList.toggle("hidden", state.view !== "negocios");
   ui.promoFilters.classList.toggle("hidden", state.view !== "promos");
-  const showPromoPrice = state.view === "promos" && state.promoTipo === "Descuento";
-  $("#promoPriceFilter").classList.toggle("hidden", !showPromoPrice);
-  if (!showPromoPrice && state.promoPrecio !== "Todos") {
+  const canFilterPrice = state.view === "promos" && state.promoTipo === "Descuento";
+  ui.precio.disabled = !canFilterPrice;
+  ui.precio.options[0].textContent = canFilterPrice
+    ? priceBands[0].label : "Selecciona Descuentos en Tipo";
+  if (!canFilterPrice && state.promoPrecio !== "Todos") {
     state.promoPrecio = "Todos";
     ui.precio.value = "Todos";
   }
+  $("#promoTypeField").hidden = state.view !== "promos";
+  ui.promoType.value = state.promoTipo;
   ui.categoryFilter.value = state.category;
   renderActiveFilters();
   syncUrl();
@@ -747,13 +761,14 @@ function readRoute() {
 }
 
 function viewForUrl(params) {
-  return params.has("negocio") || params.has("piso") || params.get("view") === "negocios"
-    ? "negocios" : "promos";
+  if (params.has("negocio") || params.has("piso") || params.get("view") === "negocios") return "negocios";
+  const promo = params.get("view") === "promos" || params.has("promo") || params.has("tipo") || params.has("precio");
+  return promo ? "promos" : "negocios";
 }
 
 function syncUrl({ push = false } = {}) {
   const params = new URLSearchParams();
-  if (state.view === "negocios") params.set("view", "negocios");
+  if (state.view === "promos") params.set("view", "promos");
   if (state.view === "negocios" && state.floor !== "Todos") params.set("piso", state.floor);
   if (state.category !== "Todos") params.set("cat", state.category);
   if (state.view === "promos" && state.promoTipo !== "Todos") params.set("tipo", promoTypeSlug(state.promoTipo));
@@ -1202,7 +1217,11 @@ function bindEvents() {
     if (button) clearActiveFilters(button.dataset.clearFilter);
   });
 
-  ui.reset.addEventListener("click", resetFilters);
+  ui.promoType.addEventListener("change", () => { setPromoType(ui.promoType.value); render(); });
+  ui.reset.addEventListener("click", () => {
+    clearActiveFilters("filters");
+    toggleDrawer(false);
+  });
   ui.resetEmpty.addEventListener("click", resetFilters);
   ui.filterToggle.addEventListener("click", () => toggleDrawer(true));
   $("#applyFilterDrawer").addEventListener("click", () => toggleDrawer(false));

@@ -1899,7 +1899,7 @@ body[data-view="promos"] #loadMoreWrap {
   height: 19px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #c51b3a;
+  background: #0664ce;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -2201,3 +2201,28 @@ html:not(.install-promotion) .install-banner,
 #providerGrid .d1-promo.is-discount{background:#087539}
 #providerGrid :is(.d1-pcard-biz,.d1-loc,.d1-meta,.d1-desc,.d1-pcard-price s){color:#424d5c}
 #providerGrid .d1-pcard-biz button{color:#202938}
+
+#moreFilters { color: #101827; }
+#moreFilters > div:first-child, #moreFilters > div:last-child { background: white; }
+#moreFilters h2 { font-size: 18px; }
+#moreFilters select {
+  width: 100%; height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid #bec8d6; background: #fff; color: #192536; font-size: 14px;
+}
+#moreFilters label { display: block; font-weight: 600; margin-bottom: 8px; }
+#resetFilters, #applyFilterDrawer { min-height: 44px; font-size: 14px; border-radius: 10px; }
+#resetFilters { flex: 0 0 34%; background: white; border: 1px solid #c2ccda; }
+#resetFilters:disabled { opacity: .55; cursor: default; }
+#resetFilters:enabled:hover { background: #f3f6f9; }
+#applyFilterDrawer { background: #0664ce; color: white; }
+#applyFilterDrawer:hover { background: #064fa8; }
+
+#moreFilters #precioFilter:disabled {
+  background: #f3f5f8;
+  border-color: #dce2ea;
+  color: #536177;
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+  cursor: not-allowed;
+  font-size: 13px;
+}

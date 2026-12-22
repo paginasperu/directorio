@@ -1,7 +1,7 @@
 {
-  "name": "Directorio OFICIAL",
-  "short_name": "Directorio OFICIAL",
-  "description": "Explora negocios, descuentos y premios en Directorio OFICIAL.",
+  "name": "Directorio de negocios",
+  "short_name": "Directorio",
+  "description": "Encuentra negocios y promociones en un solo lugar",
   "start_url": "./",
   "related_applications": [
     {

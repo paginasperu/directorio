@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8");
-test("La demo usa la identidad de Directorio OFICIAL", () => {
+test("La demo usa la identidad de Directorio de negocios", () => {
   const h = read("index.html");
   for (const k of [
     "og:title",
@@ -22,7 +22,7 @@ test("La demo usa la identidad de Directorio OFICIAL", () => {
 test("Instalación desde instagram", () => {
   const m = JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url, "./");
-  assert.equal(m.name, "Directorio OFICIAL");
+  assert.equal(m.name, "Directorio de negocios");
   for (const i of m.icons) assert.ok(read(i.src).length);
 });
 test("Página de error vuelve a inicio", () =>

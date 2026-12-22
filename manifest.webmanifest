@@ -1,7 +1,7 @@
 {
-  "name": "Directorio",
+  "name": "Directorio de negocios",
   "short_name": "Directorio",
-  "description": "Directorio de promociones y negocios.",
+  "description": "Encuentra negocios y promociones en un solo lugar",
   "start_url": "./",
   "related_applications": [{"platform":"webapp","url":"https://directorio.oficial.pe/manifest.webmanifest"}],
   "scope": "./",

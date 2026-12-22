@@ -165,7 +165,7 @@ test('filtros, búsqueda, paginación, fichas e historial', async () => pageFor(
   await page.locator('[data-category="Belleza"]').click(); assert.ok(page.url().includes('cat=Belleza'));
   await page.locator('#filterToggle').click(); await page.locator('#floorFilter').selectOption('2');
   await page.locator('#resetFilters').click(); await ready(page);
-  assert.equal(new URL(page.url()).search, '?view=negocios');
+  assert.equal(new URL(page.url()).search, '');
   const first = page.locator('#providerGrid [data-detail]').first(); const id = await first.getAttribute('data-detail');
   await first.click(); await page.locator('#modalDetail').waitFor({ state: 'visible' }); assert.ok(page.url().includes('negocio=' + id));
   await page.locator('#closeDetail').click(); await page.locator('#modalDetail').waitFor({ state: 'hidden' });
@@ -336,13 +336,14 @@ test('instalación: cancelar, guía, instalar, nueva oferta y pausa explícita',
   assert.equal(await page.isVisible('#installBanner'), false);
 }));
 
-test('inicio en Promociones y acceso explícito a Negocios', async () => pageFor(async page => {
+test('inicio en Negocios y acceso explícito a Promociones', async () => pageFor(async page => {
   await go(page, '');
+  await page.waitForSelector('#providerGrid [data-detail]');
   await page.waitForSelector('#providerGrid article, #emptyState:not(.hidden)');
-  assert.equal(await page.locator('.section-tab').first().getAttribute('data-view'), 'promos');
-  assert.equal(await page.locator('.section-tab[aria-current="page"]').getAttribute('data-view'), 'promos');
-  await page.locator('.section-tab[data-view="negocios"]').click(); await ready(page);
-  assert.equal(new URL(page.url()).searchParams.get('view'), 'negocios');
-  await page.reload(); await ready(page);
+  assert.equal(await page.locator('.section-tab').first().getAttribute('data-view'), 'negocios');
   assert.equal(await page.locator('.section-tab[aria-current="page"]').getAttribute('data-view'), 'negocios');
+  await page.locator('.section-tab[data-view="promos"]').click(); await ready(page);
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'promos');
+  await page.reload(); await ready(page);
+  assert.equal(await page.locator('.section-tab[aria-current="page"]').getAttribute('data-view'), 'promos');
 }));
