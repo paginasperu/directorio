@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Directorio de negocios</title>
+    <title>Catálogo de negocios</title>
     <meta
       name="description"
       content="Encuentra negocios y promociones en un solo lugar"
@@ -18,14 +18,14 @@
     <link rel="apple-touch-icon" href="assets/img/icon-oficial-192.png?v=1739cedc0c13" />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Directorio de negocios" />
+    <meta property="og:site_name" content="Catálogo de negocios" />
     <meta property="og:url" content="https://directorio.oficial.pe/ig/" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       property="og:title"
-      content="Directorio de negocios"
+      content="Catálogo de negocios"
     />
     <meta
       property="og:description"
@@ -33,15 +33,15 @@
     />
     <meta
       property="og:image"
-      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png?v=afa77e81a0be"
+      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png?v=0fd402b983ab"
     />
     <meta
       property="og:image:alt"
-      content="Directorio de negocios"
+      content="Catálogo de negocios"
     />
     <meta
       name="twitter:title"
-      content="Directorio de negocios"
+      content="Catálogo de negocios"
     />
     <meta
       name="twitter:description"
@@ -49,22 +49,22 @@
     />
     <meta
       name="twitter:image"
-      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png?v=afa77e81a0be"
+      content="https://directorio.oficial.pe/ig/assets/img/og-directorio.png?v=0fd402b983ab"
     />
     <meta
       name="twitter:image:alt"
-      content="Directorio de negocios"
+      content="Catálogo de negocios"
     />
-    <link rel="stylesheet" href="style.css?v=1ecf2ae1e6b9" />
+    <link rel="stylesheet" href="style.css?v=a850379b5a53" />
     <link
       rel="modulepreload"
       id="directoryModule"
-      href="assets/js/directory.js?v=52eec0cd2a93"
+      href="assets/js/directory.js?v=4463152f6569"
     />
   </head>
   <body>
     <h1 class="sr">
-      Directorio de negocios
+      Catálogo de negocios
     </h1>
     <div id="resultsCount" class="sr" role="status"></div>
     <section id="loadError" hidden>
@@ -72,27 +72,11 @@
       <button>Reintentar</button>
     </section>
     <noscript
-      >Activa JavaScript para explorar los negocios del directorio.</noscript
+      >Activa JavaScript para explorar los negocios del catálogo.</noscript
     >
 
-    <aside id="installBanner" hidden><strong>Instala la app oficial</strong><button id="installApp">Instalar</button><button id="dismissInstall">Ahora no</button></aside>
-    <script>
-      // Resolve visibility before the header is painted, even on a slow network.
-      (() => {
-        let dismissed = false;
-        try {
-          dismissed = Number(localStorage.getItem("directorio.ig.install.snoozedUntil")) > Date.now();
-        } catch {}
-        const ua = navigator.userAgent;
-        const supported = /Chrome|Chromium|Edg\//.test(ua) ||
-          (/iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua));
-        document.getElementById("installBanner").hidden = dismissed || !supported ||
-          matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      })();
-    </script>
     <div id="headerOrigin" aria-hidden="true"></div>
     <header>
-      <a class="brand-logo" href="/ig/" aria-label="OFICIAL, inicio del directorio"><img src="assets/img/favicon-oficial.svg?v=20235d7c4aaf" alt="OFICIAL" width="32" height="32" /></a>
       <div id="search" role="search"></div
       ><button id="filters" aria-label="Filtros"></button>
     </header>
@@ -185,11 +169,11 @@
     } else {
       retry.onclick = run;
     }
-    console.error("No se pudo iniciar Directorio de negocios", lastError);
+    console.error("No se pudo iniciar Catálogo de negocios", lastError);
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
     document.getElementById("resultsCount").textContent =
-      "No se pudo abrir el directorio";
+      "No se pudo abrir el catálogo";
     panel.querySelector("p").textContent =
       "No pudimos completar la conexión. Puedes intentarlo de nuevo.";
     panel.hidden = false;

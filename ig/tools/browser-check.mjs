@@ -231,11 +231,9 @@ async function run(width) {
     await p.locator('nav button[aria-label="Descuentos"] svg > path:not(.discount-slash)').evaluate((el) => getComputedStyle(el).strokeWidth),
     "2.05px",
   );
-  assert.equal(await p.locator("#installBanner img").count(), 0);
-  assert.equal(await p.locator("#installBanner strong").innerText(), "Instala la app oficial");
-  assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
-  assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).borderTopWidth), "2px");
-  assert.equal(await p.locator("#installApp").evaluate((el) => getComputedStyle(el).minHeight), "34px");
+  assert.equal(await p.locator("#installBanner").count(), 0);
+  assert.equal(await p.locator("header .brand-logo").count(), 0);
+  assert.equal(await p.locator("header > #search").count(), 1);
   assert.equal(await p.locator("#clearSearch").isHidden(), true);
   await nav(3);
   assert.equal(
@@ -305,14 +303,14 @@ async function run(width) {
     [
       "Solicitar ayuda",
       "Registra tu negocio",
-      "Acerca del directorio",
+      "Acerca del catálogo",
       "Instalar aplicación",
     ],
   );
   await click("#about");
   assert.equal(
     await p.locator("#panel .about-copy").innerText(),
-    "Esta es una demostración de Directorio de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
+    "Esta es una demostración del Catálogo de negocios de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
   );
   await p.keyboard.press("Escape");
   await nav(4);

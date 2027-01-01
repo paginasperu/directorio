@@ -67,7 +67,7 @@ try {
     };
     const pos = () =>
       p.evaluate(() =>
-        ["#installBanner", "#search", "#grid"].map(
+        ["#search", "#grid"].map(
           (s) => document.querySelector(s).getBoundingClientRect().top,
         ),
       );
@@ -114,16 +114,15 @@ try {
         assert.ok(await chips.first().isVisible());
       }
     }
-    await p.click("#dismissInstall");
     await p.reload({ waitUntil: "domcontentloaded" });
     await ids();
-    assert.equal(await p.isVisible("#installBanner"), false);
+    assert.equal(await p.locator("#installBanner").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
       "OK",
       width,
       before,
-      "3 recargas distintas, navegación estable, aviso descartado",
+      "3 recargas distintas, navegación estable",
     );
     await p.close();
   }

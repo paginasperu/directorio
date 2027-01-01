@@ -1,7 +1,7 @@
 {
   "name": "directorio-tools",
   "private": true,
-  "description": "Tailwind y validación del directorio",
+  "description": "Tailwind y validación del catálogo",
   "scripts": {
     "build:css": "tailwindcss -i ./source.css -o ../assets/css/tailwind.css --minify",
     "check": "node release.mjs --check && node check.mjs",

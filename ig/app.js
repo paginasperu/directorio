@@ -13,7 +13,6 @@ function installed() {
 function markInstalled() {
   installedHere = true;
   promptEvent = null;
-  document.querySelector("#installBanner").hidden = true;
   const button = document.querySelector("#install");
   if (button) button.hidden = true;
 }
@@ -39,23 +38,7 @@ window.addEventListener("appinstalled", markInstalled);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkInstalled();
 });
-const snooze = "directorio.ig.install.snoozedUntil";
 const GRID_BATCH_SIZE = 36;
-function showBanner() {
-  let later = false;
-  try {
-    later = Number(localStorage.getItem(snooze)) > Date.now();
-  } catch {}
-  const supported =
-    /Chrome|Chromium|Edg\//.test(navigator.userAgent) ||
-    (/iPhone|iPad|iPod/.test(navigator.userAgent) &&
-      /Safari/.test(navigator.userAgent));
-  document.querySelector("#installBanner").hidden = !!(
-    installed() ||
-    later ||
-    (!promptEvent && !supported)
-  );
-}
 // One seed per document. Redraws, filters and history keep the same ranking.
 function pageOrder() {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -126,8 +109,6 @@ function setupHeaderScroll() {
   if (typeof ResizeObserver !== "undefined") {
     const geometryObserver = new ResizeObserver(refreshGeometry);
     geometryObserver.observe(header);
-    const installBanner = document.getElementById("installBanner");
-    if (installBanner) geometryObserver.observe(installBanner);
   }
 }
 export async function start() {
@@ -271,7 +252,7 @@ export async function start() {
         .replace(/[^a-z0-9]/g, "");
   search.innerHTML =
     ico(5) +
-    '<input id=searchInput type=search aria-label="Buscar en Directorio de negocios" placeholder="Busca">' +
+    '<input id=searchInput type=search aria-label="Buscar en Catálogo de negocios" placeholder="Busca">' +
     '<button id=clearSearch type=button aria-label="Borrar búsqueda" aria-controls=searchInput hidden>' +
     ico(6) +
     "</button>";
@@ -708,14 +689,26 @@ export async function start() {
     showActiveCategory();
   }
 
+  const loadedPhotos = new Set();
+  function showGridImage(img) {
+    const source = img.getAttribute("src");
+    if (source) loadedPhotos.add(source);
+    img.classList.add("is-loaded");
+  }
+
   function revealGridImages() {
     grid.querySelectorAll("img:not([data-reveal-bound])").forEach((img) => {
       img.dataset.revealBound = "true";
+      if (
+        loadedPhotos.has(img.getAttribute("src")) ||
+        (img.complete && img.naturalWidth)
+      ) {
+        showGridImage(img);
+        return;
+      }
       const reveal = () => {
-        if (!img.naturalWidth) return;
-        requestAnimationFrame(() => {
-          if (img.isConnected) img.classList.add("is-loaded");
-        });
+        if (!img.naturalWidth || !img.isConnected) return;
+        showGridImage(img);
       };
       const decodeAndReveal = () => {
         if (typeof img.decode === "function") img.decode().then(reveal, reveal);
@@ -1046,17 +1039,6 @@ export async function start() {
     '">' +
     (icon ? glyph(icon) + "<span>" + esc(label) + "</span>" : esc(label)) +
     "</a>";
-  const banner = $("#installBanner");
-  $("#dismissInstall").onclick = () => {
-    banner.hidden = true;
-    try {
-      localStorage.setItem(snooze, String(Date.now() + 30 * 86400000));
-    } catch {}
-  };
-  $("#installApp").onclick = () => installApp();
-  showBanner();
-  window.addEventListener("beforeinstallprompt", showBanner);
-  standalone.onchange = showBanner;
   function menu() {
     const wa = (title, msg) =>
       link(
@@ -1068,16 +1050,16 @@ export async function start() {
       );
     pop(
       "Menú",
-      wa("Solicitar ayuda", "necesito ayuda con el directorio") +
+      wa("Solicitar ayuda", "necesito ayuda con el catálogo") +
         wa("Registra tu negocio", "quiero registrar mi negocio") +
-        "<button id=about>Acerca del directorio</button><button id=install>Instalar aplicación</button>",
+        "<button id=about>Acerca del catálogo</button><button id=install>Instalar aplicación</button>",
     );
     $("#about").onclick = () =>
       pop(
-        "Acerca del directorio",
+        "Acerca del catálogo",
         "<p class=about-copy>" +
           esc(
-            "Esta es una demostración de Directorio de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
+            "Esta es una demostración del Catálogo de negocios de OFICIAL. Permite explorar negocios, descuentos y premios en una experiencia adaptada a cada centro comercial o galería.",
           ) +
           "</p>",
       );
@@ -1095,7 +1077,7 @@ export async function start() {
           ? "En Safari, toca Compartir, elige Añadir a pantalla de inicio y confirma con Añadir."
           : /Android/.test(navigator.userAgent)
             ? "Abre el menú ⋮ de Chrome, busca Añadir a pantalla de inicio o Instalar aplicación y confirma si el navegador lo ofrece. En incógnito, abre una pestaña normal."
-            : "Abre el menú de tu navegador y busca la opción para instalar esta página como aplicación. Si no aparece, puedes seguir usando el directorio desde el navegador.",
+            : "Abre el menú de tu navegador y busca la opción para instalar esta página como aplicación. Si no aparece, puedes seguir usando el catálogo desde el navegador.",
       );
       return;
     }
@@ -1135,7 +1117,7 @@ export async function start() {
       i = list.indexOf(r),
       locations = b.locations || [b],
       hasAnyWhatsApp = locations.some((location) => !!location.whatsapp),
-      name = b.nombre || "Directorio de negocios",
+      name = b.nombre || "Catálogo de negocios",
       loc =
         r.ejemplo === "1" ? r.tipo : locations.length > 1
           ? locations.length + " locales"

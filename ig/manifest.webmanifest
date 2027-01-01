@@ -1,6 +1,6 @@
 {
-  "name": "Directorio de negocios",
-  "short_name": "Directorio",
+  "name": "Catálogo de negocios",
+  "short_name": "Catálogo",
   "description": "Encuentra negocios y promociones en un solo lugar",
   "start_url": "./",
   "related_applications": [

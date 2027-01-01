@@ -75,18 +75,18 @@ try {
   assert.equal(hits.get(targets[1]), 4);
   for (const width of [320, 350, 360, 390, 768, 1366]) {
     await p.setViewportSize({ width, height: 800 });
-    const [center, gap] = await p.evaluate(() => {
-      const rect = (s) => document.querySelector(s).getBoundingClientRect();
-      const a = rect("#installBanner");
-      const first = rect("#installBanner strong");
-      const last = rect("#dismissInstall");
-      return [
-        (first.left + last.right - a.left - a.right) / 2,
-        rect("#installApp").left - first.right,
-      ];
+    const fits = await p.evaluate(() => {
+      const search = document.querySelector("#search").getBoundingClientRect();
+      const filters = document.querySelector("#filters").getBoundingClientRect();
+      return (
+        search.width > 0 &&
+        search.left >= 0 &&
+        filters.right <= innerWidth + 0.5 &&
+        document.documentElement.scrollWidth <= innerWidth
+      );
     });
-    assert.ok(Math.abs(center) < 1 && gap <= 12 && gap >= 6);
-    console.log("Aviso", width, center, gap);
+    assert.ok(fits);
+    console.log("Cabecera", width);
   }
   const large = targets[0].replace("-sm.webp", ".webp");
   fails.set(large, 3);

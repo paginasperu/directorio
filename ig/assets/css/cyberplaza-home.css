@@ -1,4 +1,4 @@
-/* Portada móvil del directorio. Distribución minimalista con acentos suaves. */
+/* Portada móvil del catálogo. Distribución minimalista con acentos suaves. */
 @media (max-width: 767px) {
   body.fm-page { background: #fff; color: #172033; }
   .app-tabbar { display: none !important; }

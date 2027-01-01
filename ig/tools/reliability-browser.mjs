@@ -2,7 +2,7 @@ import { chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 
 const browser = await chromium.launch({ headless: true });
-const origin = "http://127.0.0.1:4173/instagram";
+const origin = "http://127.0.0.1:4173/ig";
 const contexts = [];
 try {
   const desktop = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -20,33 +20,31 @@ try {
   await page.locator('nav button').nth(1).click();
   await page.waitForFunction(() => !document.querySelector("#sectionStatus")?.textContent.includes("Reconectando"), null, { timeout: 15000 });
   assert.equal(await page.locator("#sectionStatus button").count(), 0, "Promociones se recupera");
+  assert.equal(await page.locator("#installBanner").count(), 0, "Sin aviso de instalación fuera del menú");
   await page.evaluate(() => {
     const e = new Event("beforeinstallprompt", { cancelable: true });
-    e.prompt = async () => {};
+    e.prompt = async () => {
+      window.__installPrompted = true;
+    };
     e.userChoice = Promise.resolve({ outcome: "dismissed" });
     window.dispatchEvent(e);
   });
-  await page.locator("#installBanner").waitFor({ state: "visible" });
-  await page.locator("#installApp").click();
-  assert.ok(await page.locator("#installBanner").isVisible(), "Cancelar conserva el aviso");
-  await page.locator("#dismissInstall").click();
-  const until = await page.evaluate(() => Number(localStorage.getItem("directorio.ig.install.snoozedUntil")));
-  assert.ok(Math.abs(until - Date.now() - 30 * 86400000) < 10000, "Pausa de 30 días");
-  await page.reload();
-  assert.ok(await page.locator("#installBanner").isHidden(), "La pausa persiste");
   await page.locator("nav button").nth(3).click();
   await page.locator("#install").click();
-  assert.match(await page.locator("#panel").innerText(), /Instalar aplicación/);
+  assert.ok(await page.evaluate(() => window.__installPrompted), "Instalar desde el menú usa la oferta nativa");
+  await page.locator("nav button").nth(3).click();
+  assert.ok(await page.locator("#install").isVisible(), "Cancelar conserva la instalación en el menú");
   await page.locator("#panel").evaluate(panel => panel.close());
   await page.evaluate(() => {
-    localStorage.removeItem("directorio.ig.install.snoozedUntil");
     const e = new Event("beforeinstallprompt", { cancelable: true });
     e.prompt = async () => {};
     e.userChoice = Promise.resolve({ outcome: "accepted" });
     window.dispatchEvent(e);
   });
-  await page.locator("#installApp").click();
-  assert.ok(await page.locator("#installBanner").isHidden(), "La aceptación oculta el aviso");
+  await page.locator("nav button").nth(3).click();
+  await page.locator("#install").click();
+  await page.locator("nav button").nth(3).click();
+  assert.ok(await page.locator("#install").isHidden(), "La aceptación oculta la instalación en el menú");
   console.log("OK recuperación e instalación en escritorio");
 
   const isolated = await browser.newContext();
@@ -69,9 +67,9 @@ try {
   contexts.push(mobile);
   const iphone = await mobile.newPage();
   await iphone.goto(origin);
-  await iphone.locator("#installBanner").waitFor({ state: "visible" });
-  assert.equal(await iphone.locator("#installBanner strong").innerText(), "Instala la app oficial");
-  await iphone.locator("#installApp").click();
+  assert.equal(await iphone.locator("#installBanner").count(), 0);
+  await iphone.locator("nav button").nth(3).click();
+  await iphone.locator("#install").click();
   assert.match(await iphone.locator("#panel").innerText(), /Safari.*Compartir.*Añadir a pantalla de inicio/s);
   console.log("OK guía de instalación en iPhone simulado");
 } finally {

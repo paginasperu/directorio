@@ -66,11 +66,9 @@ try {
     return ids();
   };
   await go("?utm_source=qr");
-  assert.ok(await p.isVisible("#installBanner"));
+  assert.equal(await p.locator("#installBanner").count(), 0);
   const initial = await ids();
-  await p.click("#dismissInstall");
   await go();
-  assert.ok(!(await p.isVisible("#installBanner")));
   assert.notDeepEqual(await ids(), initial);
   await p.fill("input", "toshbia");
   await p.waitForURL("**/?q=toshbia");

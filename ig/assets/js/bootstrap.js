@@ -64,11 +64,11 @@
     } else {
       retry.onclick = run;
     }
-    console.error("No se pudo iniciar Directorio de negocios", lastError);
+    console.error("No se pudo iniciar Catálogo de negocios", lastError);
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
     document.getElementById("resultsCount").textContent =
-      "No se pudo abrir el directorio";
+      "No se pudo abrir el catálogo";
     panel.querySelector("p").textContent =
       "No pudimos completar la conexión. Puedes intentarlo de nuevo.";
     panel.hidden = false;

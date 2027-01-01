@@ -1,4 +1,4 @@
-/** Configuración de Tailwind para Directorio.
+/** Configuración de Tailwind para Catálogo de negocios.
  *  Para regenerar el CSS después de cambiar clases o colores:
  *    npm run build:css
  */

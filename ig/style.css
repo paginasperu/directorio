@@ -54,16 +54,6 @@ header {
   top: 0;
   z-index: 2;
 }
-.brand-logo {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
-.brand-logo img {
-  display: block;
-  width: 32px;
-  height: auto;
-}
 #search {
   display: flex;
   align-items: center;
@@ -491,8 +481,6 @@ select {
     padding: 0 8px 0 12px;
     gap: 4px;
   }
-  .brand-logo { margin-right: 7px; }
-  .brand-logo img { width: 32px; }
   #search {
     flex: 1;
     min-width: 0;
@@ -899,34 +887,6 @@ body:has(#grid[aria-busy="true"]) nav,
 body:has(#loadError:not([hidden])) nav {
   display: none;
 }
-#installBanner:not([hidden]) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  max-width: 600px;
-  margin: auto;
-  padding: 6px 10px;
-  font-size: 13px;
-}
-#installBanner strong {
-  letter-spacing: -0.3px;
-}
-#installBanner button {
-  font-weight: 600;
-  min-height: 34px;
-}
-#installApp {
-  background: transparent;
-  color: #18181b;
-  border: 2px solid #292b30;
-  border-radius: 18px;
-  padding: 0 12px;
-}
-#installApp:hover {
-  background: #f3f4f6;
-}
-#dismissInstall,
 .number {
   color: #56606b;
 }
@@ -1121,15 +1081,6 @@ body:has(#loadError:not([hidden])) nav {
 #grid button {
   -webkit-tap-highlight-color: transparent;
 }
-@media (max-width: 350px) {
-  #installBanner:not([hidden]) {
-    gap: 7px;
-    font-size: 13px;
-  }
-  #installApp {
-    padding: 0 12px;
-  }
-}
 @media (min-width: 761px) {
   #post .photo {
     min-width: 0;
@@ -1151,11 +1102,6 @@ body:has(#loadError:not([hidden])) nav {
 #grid img.photo-hidden,
 #post .photo img.photo-hidden {
   display: none;
-}
-@media (min-width: 761px) {
-  body:has(#installBanner:not([hidden])) header {
-    height: 68px;
-  }
 }
 
 #grid[aria-busy="true"] > i {
