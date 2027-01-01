@@ -313,6 +313,9 @@ button[aria-current="true"] svg .icon-detail {
 #grid img.is-loaded {
   opacity: 1;
 }
+#grid img.is-loaded.instant {
+  transition: none;
+}
 #grid button:hover img {
   filter: brightness(0.87);
 }

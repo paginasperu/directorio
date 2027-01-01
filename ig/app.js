@@ -689,14 +689,35 @@ export async function start() {
     showActiveCategory();
   }
 
+  const photoCacheKey = "catalogo.ig.loadedPhotos";
   const loadedPhotos = new Set();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(photoCacheKey) || "[]");
+    if (Array.isArray(saved)) {
+      for (const source of saved)
+        if (typeof source === "string") loadedPhotos.add(source);
+    }
+  } catch {}
+  let savePhotosTimer;
+  function saveLoadedPhotos() {
+    clearTimeout(savePhotosTimer);
+    savePhotosTimer = setTimeout(() => {
+      try {
+        sessionStorage.setItem(photoCacheKey, JSON.stringify([...loadedPhotos]));
+      } catch {}
+    }, 150);
+  }
   function showGridImage(img) {
     const source = img.getAttribute("src");
-    if (source) loadedPhotos.add(source);
+    if (source && !loadedPhotos.has(source)) {
+      loadedPhotos.add(source);
+      saveLoadedPhotos();
+    }
     img.classList.add("is-loaded");
   }
 
   function revealGridImages() {
+    const boundAt = performance.now();
     grid.querySelectorAll("img:not([data-reveal-bound])").forEach((img) => {
       img.dataset.revealBound = "true";
       if (
@@ -708,6 +729,7 @@ export async function start() {
       }
       const reveal = () => {
         if (!img.naturalWidth || !img.isConnected) return;
+        if (performance.now() - boundAt < 350) img.classList.add("instant");
         showGridImage(img);
       };
       const decodeAndReveal = () => {
