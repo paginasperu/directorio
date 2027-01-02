@@ -6,16 +6,22 @@ import { parseCsv } from "../assets/js/csv.js";
 import { fileURLToPath } from "node:url";
 const root = new URL("../", import.meta.url);
 const read = (n) => readFileSync(new URL(n, root), "utf8");
-const origin = "https://" + read("CNAME").trim();
+let host;
+try {
+  host = read("CNAME");
+} catch {
+  host = readFileSync(new URL("../CNAME", root), "utf8");
+}
+const origin = "https://" + host.trim();
+const webBase = "/ig";
 const live = process.argv.includes("--live");
 const rows = parseCsv(read("data/negocios.csv"));
 const visibleBusinessIds = expectedBusinesses(rows);
 const promos = parseCsv(read("data/promociones.csv")).filter(
   (p) =>
-    p.ejemplo !== "1" &&
-    (!p.vigencia_hasta ||
-      p.vigencia_hasta >=
-        new Date().toLocaleDateString("sv-SE", { timeZone: "America/Lima" })),
+    !p.vigencia_hasta ||
+    p.vigencia_hasta >=
+      new Date().toLocaleDateString("sv-SE", { timeZone: "America/Lima" }),
 );
 const browser = await chromium.launch({
   headless: true,
@@ -34,10 +40,11 @@ async function run(width) {
   if (!live)
     await p.route("**/*", (route) => {
       const u = new URL(route.request().url());
-      if (u.origin !== origin) return route.abort();
-      if (u.pathname === "/data/negocios.csv" && retry++ === 0)
+      if (u.origin !== origin || !u.pathname.startsWith(webBase + "/"))
+        return route.abort();
+      if (u.pathname === webBase + "/data/negocios.csv" && retry++ === 0)
         return route.fulfill({ status: 503, body: "" });
-      const file = u.pathname === "/" ? "index.html" : u.pathname.slice(1);
+      const file = u.pathname.slice(webBase.length + 1) || "index.html";
       return route.fulfill({ path: fileURLToPath(new URL(file, root)) });
     });
   const click = (s) => p.locator(s).first().click(),
@@ -57,7 +64,7 @@ async function run(width) {
     await p.evaluate(() => scrollTo(0, 0));
   };
   const go = async (path = "/") => {
-    await p.goto(origin + path);
+    await p.goto(origin + webBase + path);
     await p.waitForFunction(() => {
       const grid = document.querySelector("#grid");
       const empty = document.querySelector("#empty");
@@ -269,7 +276,10 @@ async function run(width) {
   );
   await p.keyboard.press("Escape");
   await nav(2);
-  assert.equal(await p.locator("#grid .discount-badge").innerText(), "−20%");
+  assert.deepEqual(
+    (await p.locator("#grid .discount-badge").allInnerTexts()).sort(),
+    ["−15%", "−20%", "−20%"],
+  );
   await nav(1);
   const coords = () =>
     p
@@ -497,11 +507,12 @@ try {
   if (!live)
     await touch.route("**/*", (route) => {
       const u = new URL(route.request().url());
-      if (u.origin !== origin) return route.abort();
-      const file = u.pathname === "/" ? "index.html" : u.pathname.slice(1);
+      if (u.origin !== origin || !u.pathname.startsWith(webBase + "/"))
+        return route.abort();
+      const file = u.pathname.slice(webBase.length + 1) || "index.html";
       return route.fulfill({ path: fileURLToPath(new URL(file, root)) });
     });
-  await touch.goto(origin + "/");
+  await touch.goto(origin + webBase + "/");
   await touch.waitForFunction(
     () => document.querySelectorAll("#categoryBar .category-chip").length > 1,
   );

@@ -5,7 +5,14 @@ import { parseCsv } from "../assets/js/csv.js";
 import { fileURLToPath } from "node:url";
 const root = new URL("../", import.meta.url);
 const read = (n) => readFileSync(new URL(n, root), "utf8");
-const origin = "https://" + read("CNAME").trim();
+let host;
+try {
+  host = read("CNAME");
+} catch {
+  host = readFileSync(new URL("../CNAME", root), "utf8");
+}
+const origin = "https://" + host.trim();
+const webBase = "/ig";
 const live = process.argv.includes("--live");
 const rows = parseCsv(read("data/negocios.csv"));
 const normalize = (value) =>
@@ -92,10 +99,9 @@ function groupBusinesses(records) {
 const businesses = groupBusinesses(rows);
 const promos = parseCsv(read("data/promociones.csv")).filter(
   (p) =>
-    p.ejemplo !== "1" &&
-    (!p.vigencia_hasta ||
-      p.vigencia_hasta >=
-        new Date().toLocaleDateString("sv-SE", { timeZone: "America/Lima" })),
+    !p.vigencia_hasta ||
+    p.vigencia_hasta >=
+      new Date().toLocaleDateString("sv-SE", { timeZone: "America/Lima" }),
 );
 const browser = await chromium.launch({
   headless: true,
@@ -109,7 +115,8 @@ async function auditPhotos(page, refs) {
   assert.ok(!live || !simulate, "Las simulaciones solo se ejecutan en local");
   const paths = [...new Set(refs.map((r) => r.src))];
   const failures = new Map();
-  const key = (url) => new URL(url).pathname.slice(1);
+  const key = (url) =>
+    new URL(url).pathname.replace(new RegExp("^" + webBase + "/"), "");
   const record = (url, reason) => {
     const path = key(url);
     failures.set(path, [...(failures.get(path) || []), reason]);
@@ -241,10 +248,11 @@ async function run(width) {
   if (!live)
     await p.route("**/*", (route) => {
       const u = new URL(route.request().url());
-      if (u.origin !== origin) return route.abort();
-      if (u.pathname === "/data/negocios.csv" && retry++ === 0)
+      if (u.origin !== origin || !u.pathname.startsWith(webBase + "/"))
+        return route.abort();
+      if (u.pathname === webBase + "/data/negocios.csv" && retry++ === 0)
         return route.fulfill({ status: 503, body: "" });
-      const file = u.pathname === "/" ? "index.html" : u.pathname.slice(1);
+      const file = u.pathname.slice(webBase.length + 1) || "index.html";
       return route.fulfill({ path: fileURLToPath(new URL(file, root)) });
     });
   const click = (s) => p.locator(s).first().click(),
@@ -269,7 +277,7 @@ async function run(width) {
     return ids();
   };
   const go = async (path = "/") => {
-    await p.goto(origin + path, {
+    await p.goto(origin + webBase + path, {
       waitUntil: live ? "domcontentloaded" : "load",
       timeout: live ? 30000 : 15000,
     });

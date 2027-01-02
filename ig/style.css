@@ -245,6 +245,9 @@ button[aria-current="true"] svg .icon-detail {
 #categoryWrap[data-overflow="true"][data-end="false"]::after {
   opacity: 1;
 }
+#categoryWrap[data-instant="true"]::after {
+  transition: none;
+}
 #categoryBack,
 #categoryArrow {
   position: absolute;

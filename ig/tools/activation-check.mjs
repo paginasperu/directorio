@@ -18,7 +18,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   let fail = "",
     slow = false;
-  const u = "http://127.0.0.1:8765/";
+  const u = "http://127.0.0.1:8765/ig/";
   await p.route("**/*", async (r) => {
     const url = new URL(r.request().url());
     if (!url.href.startsWith(u)) return r.abort();
@@ -30,13 +30,10 @@ try {
       !url.pathname.includes("-sm")
     )
       await new Promise((d) => setTimeout(d, 950));
+    const file =
+      url.pathname === "/ig/" ? "index.html" : url.pathname.slice("/ig/".length);
     return r.fulfill({
-      path: fileURLToPath(
-        new URL(
-          ".." + (url.pathname === "/" ? "/index.html" : url.pathname),
-          import.meta.url,
-        ),
-      ),
+      path: fileURLToPath(new URL("../" + file, import.meta.url)),
     });
   });
   async function go(s = "") {
@@ -102,10 +99,10 @@ try {
   fail = "";
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
   await p.waitForSelector("#grid button");
-  assert.deepEqual(await ids(), ["5"]);
+  assert.deepEqual(await ids(), ["5", "9001", "9006"]);
   fail = "negocios.csv";
   await go("?tipo=descuentos");
-  assert.deepEqual(await ids(), ["5"]);
+  assert.deepEqual(await ids(), ["5", "9001", "9006"]);
   fail = "";
   await go("?promo=5");
   const wa = p.locator("#post .cta").first();

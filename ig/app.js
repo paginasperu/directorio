@@ -661,14 +661,18 @@ export async function start() {
     categoryWrap.setAttribute("aria-busy", "false");
     categoryArrow.hidden = true;
     const signature = JSON.stringify(categories);
+    const activeCategory = f.cat || "";
     if (categoryBar.dataset.signature !== signature) {
+      categoryWrap.dataset.instant = "true";
       categoryBar.innerHTML = ["", ...categories]
         .map((category) => {
           const label = category || "Todos";
           return (
             '<button class="category-chip" type="button" data-category="' +
             esc(category) +
-            '" aria-pressed="false" title="' +
+            '" aria-pressed="' +
+            String(category === activeCategory) +
+            '" title="' +
             esc(label) +
             '">' +
             esc(label) +
@@ -678,14 +682,19 @@ export async function start() {
         .join("");
       categoryBar.dataset.signature = signature;
       categoryBar.scrollLeft = 0;
+    } else {
+      categoryBar.querySelectorAll(".category-chip").forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.category === activeCategory),
+        );
+      });
     }
-    categoryBar.querySelectorAll(".category-chip").forEach((button) => {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.category === (f.cat || "")),
-      );
-    });
     updateCategoryArrow();
+    if (categoryWrap.dataset.instant) {
+      getComputedStyle(categoryWrap, "::after").opacity;
+      delete categoryWrap.dataset.instant;
+    }
     showActiveCategory();
   }
 
@@ -1422,7 +1431,6 @@ export async function start() {
           if (item && active !== item) {
             active = item;
             history.replaceState(history.state, "", detailUrl(item));
-            viewed(item);
           }
         });
       };
